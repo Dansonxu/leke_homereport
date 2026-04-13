@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作业批注1.1 平板端原型 - 学生端</title>
+<style>
+  :root {
+    --primary: #2d6bff;
+    --primary-hover: #1e5ce6;
+    --success: #1fb56c;
+    --danger: #ff4d4f;
+    --bg-main: #f3f5f9;
+    --bg-card: #ffffff;
+    --border: #e5eaf3;
+    --text-main: #1f2a44;
+    --text-sub: #63708a;
+    --highlight-bg: #eef4ff;
+    --highlight-border: #bfd2ff;
+    --warning: #ff9c00;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { background: var(--bg-main); color: var(--text-main); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  
+  /* Topbar (System Level) */
+  .sys-topbar { height: 60px; background: #1a2233; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; flex-shrink: 0; }
+  .sys-title { font-size: 16px; font-weight: 600; letter-spacing: 1px; }
+  
+  /* General Buttons & Utilities */
+  .btn { padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-card); cursor: pointer; font-size: 14px; transition: all 0.2s; color: var(--text-main); }
+  .btn:hover { background: #f8f9fa; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+  .btn-danger { background: #fff0f0; color: var(--danger); border-color: #ffd6d6; }
+  .red-dot { position: absolute; background: var(--danger); border-radius: 50%; border: 2px solid #fff; z-index: 10; display: none; }
+  
+  /* Layout */
+  .app-container { flex: 1; display: flex; overflow: hidden; position: relative; }
+  .view { display: none; width: 100%; height: 100%; overflow-y: auto; }
+  .view.active { display: block; }
+  
+  /* Shared Panel Layout */
+  .panel-layout { display: flex; gap: 16px; height: 100%; padding: 16px; }
+  .panel { background: var(--bg-card); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); display: flex; flex-direction: column; overflow: hidden; }
+  .panel-left { flex: 4; }
+  .panel-right { flex: 6; }
+  .panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+  .panel-body { padding: 20px; overflow-y: auto; flex: 1; }
+  
+  /* Shared Tabs */
+  .tabs-container { display: flex; border-bottom: 1px solid var(--border); background: #fff; }
+  .tab-item { padding: 16px 24px; cursor: pointer; font-weight: 500; color: var(--text-sub); border-bottom: 3px solid transparent; font-size: 15px; }
+  .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); }
+  
+  .q-title { font-size: 16px; line-height: 1.6; margin-bottom: 16px; font-weight: 500; }
+  .q-answer-box { background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; border: 1px dashed #d1d5db; }
+  
+  /* Annotations */
+  .anno-list { display: flex; flex-direction: column; gap: 12px; }
+  .anno-item { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: #fff; position: relative; }
+  .anno-tags { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--text-sub); }
+  .tag { padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .tag-voice { background: #eef4ff; color: var(--primary); border: 1px solid var(--highlight-border); }
+  .tag-micro { background: #f9f0ff; color: #722ed1; border: 1px solid #d3adf7; }
+  .tag-text { background: #ecfff5; color: #1fb56c; border: 1px solid #b9ebcf; }
+  
+  .player-box { display: flex; align-items: center; gap: 12px; background: #f4f6f9; padding: 12px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #e9ecef; }
+  .play-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; box-shadow: 0 2px 6px rgba(45,107,255,0.3); }
+  .progress-bar { flex: 1; height: 6px; background: #dce1e8; border-radius: 3px; position: relative; }
+  .progress-inner { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--primary); border-radius: 3px; }
+  
+  .expand-btn { width: 100%; margin-top: 16px; padding: 12px; text-align: center; background: #f8f9fa; border: 1px dashed var(--border); border-radius: 8px; cursor: pointer; color: var(--text-sub); font-size: 14px; transition: 0.2s; }
+  .expand-btn:hover { background: #eef0f4; color: var(--primary); border-color: #cdd5e0; }
+  
+  /* ----------------- STUDENT VIEWS ----------------- */
+  
+  /* Student Home */
+  #view-student-home {
+    background:
+      radial-gradient(circle at 18% 8%, rgba(255, 234, 207, 0.72) 0%, rgba(255, 234, 207, 0) 20%),
+      radial-gradient(circle at 55% 18%, rgba(176, 245, 202, 0.78) 0%, rgba(176, 245, 202, 0) 26%),
+      radial-gradient(circle at 76% 30%, rgba(168, 196, 255, 0.48) 0%, rgba(168, 196, 255, 0) 24%),
+      linear-gradient(135deg, #d8efea 0%, #d8f1e8 42%, #d4efea 100%);
+  }
+  .stu-home { padding: 10px 20px 14px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; min-height: calc(100% - 48px); }
+  .stu-header { background: transparent; padding: 6px 0 4px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .stu-user-info { display: flex; align-items: flex-start; gap: 16px; }
+  .stu-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(180deg, #ffe7cf 0%, #f2d0b5 100%); box-shadow: inset 0 0 0 6px rgba(255,255,255,0.45); position: relative; flex-shrink: 0; }
+  .stu-avatar::before { content: ''; position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; background: rgba(235, 198, 171, 0.95); }
+  .stu-avatar::after { content: ''; position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: 40px; height: 28px; border-radius: 20px 20px 14px 14px; background: rgba(235, 198, 171, 0.95); }
+  .home-user-block { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+  .home-user-title { font-size: 22px; font-weight: 700; color: #2f3233; }
+  .home-user-meta { display: flex; align-items: center; gap: 16px; color: #717a78; font-size: 14px; flex-wrap: wrap; }
+  .home-role-sep { color: #bcc8c4; }
+  .home-level { display: inline-flex; align-items: center; gap: 6px; color: #8ea89f; }
+  .home-level-badge { width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(135deg, #58c9ff, #4a8df5); display: inline-block; position: relative; }
+  .home-level-badge::after { content: ''; position: absolute; inset: 3px; background: rgba(255,255,255,0.85); clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+  .home-points { display: flex; align-items: center; gap: 18px; color: #8b938f; font-size: 14px; margin-top: 4px; }
+  .home-point-item { display: inline-flex; align-items: center; gap: 6px; }
+  .home-point-icon { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; }
+  .home-badge-card { width: 62px; height: 62px; border-radius: 18px; background: linear-gradient(160deg, #7f90ff 0%, #7c5de8 45%, #ff7ba7 100%); box-shadow: 0 8px 16px rgba(124, 93, 232, 0.18); position: relative; }
+  .home-badge-card::before { content: ''; position: absolute; left: 12px; top: 12px; width: 38px; height: 30px; border-radius: 10px; background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.72)); box-shadow: inset 0 0 0 2px rgba(98, 105, 203, 0.18); }
+  .home-badge-card::after { content: 'AI徽章'; position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); font-size: 10px; color: #fff; background: rgba(108, 102, 238, 0.82); padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+  .stu-main-layout { display: flex; gap: 26px; flex: 1; min-height: 0; }
+  .stu-apps { flex: 7.4; background: transparent; padding: 8px 6px 0; }
+  .apps-grid { display: grid; grid-template-columns: repeat(5, minmax(86px, 1fr)); gap: 34px 26px; justify-items: center; }
+  .app-icon { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
+  .app-img { width: 66px; height: 66px; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 28px; position: relative; box-shadow: 0 10px 18px rgba(0,0,0,0.08); transition: transform 0.2s; font-weight: 700; }
+  .app-icon:hover .app-img { transform: translateY(-4px); }
+  .app-name { font-size: 15px; font-weight: 500; color: #3f4344; }
+  .home-pagination { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+  .home-page-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(120, 134, 130, 0.35); }
+  .home-page-dot.active { width: 32px; border-radius: 999px; background: #60c991; }
+  .stu-sidebar { flex: 3.1; background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(12px); border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,0.03); overflow: hidden; margin-bottom: 56px; min-height: 420px; }
+  .notice-tabs { display: flex; align-items: flex-end; padding: 0 18px; height: 72px; background: linear-gradient(180deg, rgba(243,243,243,0.35), rgba(255,255,255,0)); }
+  .n-tab { flex: 1; text-align: center; padding: 14px 0 12px; font-size: 16px; cursor: pointer; color: #6f7b7a; position: relative; border-top-left-radius: 14px; border-top-right-radius: 14px; }
+  .n-tab.active { font-weight: 600; color: #64c691; background: rgba(255,255,255,0.9); box-shadow: 0 -2px 10px rgba(0,0,0,0.03); }
+  .n-tab.active::after { content: ''; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 36px; height: 4px; background: #60c991; border-radius: 999px; }
+  .notice-list { padding: 18px 14px 18px; overflow-y: auto; }
+  .notice-card { background: transparent; border-radius: 12px; padding: 12px 10px 10px; cursor: pointer; transition: 0.2s; }
+  .notice-card:hover { box-shadow: none; }
+  .n-title { font-weight: 700; font-size: 18px; margin-bottom: 14px; color: #333; }
+  .n-desc { font-size: 15px; color: #4f5557; line-height: 1.65; margin-bottom: 8px; }
+  .n-btn { background: transparent; border: none; color: #60d195; font-size: 14px; font-weight: 700; cursor: pointer; }
+  
+  /* Student List Page */
+  .student-page-topbar { height: 68px; background: #60d195; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,0.12); }
+  .student-page-topbar-left, .student-page-topbar-right { display: flex; align-items: center; gap: 12px; min-width: 180px; }
+  .student-page-topbar-right { justify-content: flex-end; }
+  .student-page-topbar-title { flex: 1; min-width: 0; text-align: center; font-size: 18px; font-weight: 600; letter-spacing: 0.5px; color: rgba(255,255,255,0.96); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 20px; }
+  .student-page-topbar-btn,
+  .student-page-topbar-icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(255,255,255,0.14); color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
+  .student-page-topbar-icon-btn { min-width: 36px; padding: 0 10px; }
+  .student-page-topbar-placeholder { min-width: 180px; }
+  .stu-list-page { min-height: 100%; background: #f2f2f2; display: flex; flex-direction: column; }
+  .stu-list-topbar-left, .stu-list-topbar-right,
+  .report-topbar-left, .report-topbar-right,
+  .review-topbar-left, .review-topbar-right { display: flex; align-items: center; gap: 12px; min-width: 180px; }
+  .stu-list-topbar-right, .report-topbar-right, .review-topbar-right { justify-content: flex-end; }
+  .stu-list-topbar-btn, .report-topbar-btn, .review-topbar-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(255,255,255,0.14); color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .stu-list-topbar-title, .report-topbar-title, .review-topbar-title, .answer-card-topbar-title, .home-main-topbar-title { flex: 1; min-width: 0; text-align: center; font-size: 18px; font-weight: 600; letter-spacing: 0.5px; color: rgba(255,255,255,0.96); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 20px; }
+  .stu-list-icon, .report-topbar-icon { font-size: 16px; line-height: 1; }
+  .stu-list-icon { font-size: 20px; line-height: 1; }
+  .stu-list-tabs { display: flex; justify-content: center; align-items: center; gap: 96px; background: #fff; height: 60px; color: #8b8b8b; font-size: 15px; box-shadow: inset 0 -1px 0 #ececec; flex-shrink: 0; }
+  .stu-list-tab { position: relative; height: 100%; display: flex; align-items: center; cursor: pointer; }
+  .stu-list-tab.active { color: #4b4b4b; font-weight: 600; }
+  .stu-list-tab.active::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 34px; height: 3px; background: #60d195; border-radius: 3px; transform: translateX(-50%); }
+  .stu-list-content { padding: 18px 24px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .hw-card { background: #fff; border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 0 rgba(0,0,0,0.03); border: 1px solid #efefef; }
+  .hw-card-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .hw-name { font-size: 18px; font-weight: 700; color: #343434; }
+  .hw-meta { color: #7d7d7d; font-size: 13px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .hw-meta-item { display: inline-flex; align-items: center; gap: 4px; }
+  .hw-detail-card { border: 1px solid #f0f0f0; border-radius: 10px; padding: 20px 18px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .hw-detail-main { display: flex; align-items: center; gap: 18px; min-width: 0; flex: 1; }
+  .hw-paper-thumb { width: 58px; height: 72px; position: relative; flex-shrink: 0; display: flex; align-items: flex-end; justify-content: center; }
+  .hw-paper-sheet { width: 42px; height: 54px; background: #fff; border: 2px solid #e7e7e7; border-radius: 8px; position: relative; }
+  .hw-paper-sheet::after { content: ''; position: absolute; right: -2px; top: -2px; width: 12px; height: 12px; background: linear-gradient(135deg, transparent 50%, #ececec 50%); border-top-right-radius: 6px; }
+  .hw-paper-badge { position: absolute; left: 9px; bottom: 8px; background: #60d195; color: #fff; font-size: 11px; line-height: 20px; height: 20px; padding: 0 8px; border-radius: 6px; font-weight: 600; }
+  .hw-detail-info { min-width: 0; flex: 1; }
+  .hw-info-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .hw-title-text { font-size: 16px; color: #575757; font-weight: 600; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hw-tag { background: #f1f1f1; color: #a0a0a0; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+  .hw-status-line { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; font-size: 14px; color: #8a8a8a; }
+  .hw-status-value { color: #60d195; font-weight: 600; }
+  .hw-actions { display: flex; align-items: center; gap: 24px; flex-shrink: 0; }
+  .hw-btn { min-width: 84px; height: 34px; border-radius: 6px; font-size: 14px; font-weight: 600; border: 1px solid #8dd9b1; background: #fff; color: #60d195; cursor: pointer; }
+  .hw-btn-primary { background: #60d195; border-color: #60d195; color: #fff; position: relative; }
+  .hw-btn-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; top: -4px; right: -4px; }
+  
+  /* Student Report Page */
+  .report-page { min-height: 100%; background: #f3f3f3; display: flex; flex-direction: column; }
+  .report-topbar { height: 68px; background: #60d195; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,0.12); }
+  .report-topbar-icon { cursor: pointer; }
+  .report-tabs { height: 58px; background: #fff; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 -1px 0 #ececec; }
+  .report-tab { position: relative; font-size: 16px; color: #363636; font-weight: 700; padding: 0 14px; line-height: 58px; }
+  .report-tab::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 36px; height: 3px; background: #60d195; border-radius: 3px; transform: translateX(-50%); }
+  .report-content { padding: 18px 24px 24px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+  .report-section { background: #fff; border-radius: 14px; padding: 18px 20px 20px; border: 1px solid #efefef; }
+  .report-section-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: #363636; margin-bottom: 18px; }
+  .report-section-title::before { content: ''; width: 4px; height: 20px; background: #60d195; border-radius: 4px; }
+  .report-overview { display: flex; justify-content: space-around; align-items: flex-start; gap: 60px; padding: 10px 18px 0; }
+  .report-metric { min-width: 240px; display: flex; flex-direction: column; align-items: center; }
+  .r-main { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+  .r-val { font-size: 48px; line-height: 1; font-weight: 700; color: #2f2f2f; }
+  .r-badge { background: #ff8f8b; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .r-label { color: #8f8f8f; font-size: 15px; margin-bottom: 18px; }
+  .r-pill-row { width: 200px; background: #f6f6f6; border-radius: 999px; padding: 9px 16px; display: flex; justify-content: space-between; font-size: 13px; color: #9c9c9c; }
+  .report-analysis-subtitle { font-size: 14px; color: #787878; margin-bottom: 22px; }
+  .q-grid { display: grid; grid-template-columns: repeat(7, minmax(88px, 1fr)); gap: 20px; align-items: start; }
+  .q-circle-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; position: relative; }
+  .q-progress { --progress: 0deg; width: 70px; height: 70px; border-radius: 50%; background: conic-gradient(#ff8b86 var(--progress), #ededed 0deg); display: flex; align-items: center; justify-content: center; position: relative; }
+  .q-progress::before { content: ''; width: 54px; height: 54px; border-radius: 50%; background: #fff; position: absolute; }
+  .q-circle { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #555; position: relative; z-index: 1; background: transparent; border: none; transition: transform 0.2s; }
+  .q-circle-wrap:hover .q-progress { transform: scale(1.04); transition: transform 0.2s; }
+  .q-circle-wrap.active .q-progress { box-shadow: 0 0 0 4px rgba(96, 209, 149, 0.18); transform: scale(1.04); }
+  .q-circle-wrap.active .q-label { color: #60c991; font-weight: 600; }
+  .q-label { font-size: 14px; color: #555; position: relative; }
+  .q-label .mini-dot { position: absolute; width: 8px; height: 8px; background: #ff2d55; border-radius: 50%; right: -10px; top: -2px; }
+  .report-ai-entry { position: absolute; right: 28px; bottom: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .report-ai-icon { width: 44px; height: 32px; background: linear-gradient(180deg, #18d39d 0%, #0bbf91 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(20, 197, 145, 0.25); border: 1px solid rgba(8, 144, 106, 0.22); position: relative; }
+  .report-ai-icon::before, .report-ai-icon::after { content: ''; position: absolute; top: 11px; width: 4px; height: 8px; border-radius: 2px; background: #1f2a44; }
+  .report-ai-icon::before { left: 14px; }
+  .report-ai-icon::after { right: 14px; }
+  .report-ai-mouth { width: 14px; height: 3px; background: #1f2a44; border-radius: 3px; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); }
+  .report-ai-antenna { position: absolute; width: 16px; height: 10px; top: -8px; left: 50%; transform: translateX(-50%); }
+  .report-ai-antenna::before, .report-ai-antenna::after { content: ''; position: absolute; top: 0; width: 6px; height: 6px; border-radius: 50%; background: #72da57; }
+  .report-ai-antenna::before { left: 0; }
+  .report-ai-antenna::after { right: 0; }
+  .report-ai-shadow { width: 28px; height: 8px; background: rgba(78, 190, 153, 0.2); border-radius: 50%; }
+  #view-student-review { overflow: hidden; }
+  #view-student-review .review-page { --primary: #60d195; --primary-hover: #52c888; --highlight-bg: #ebfaf2; --highlight-border: #bdebd0; }
+  .review-left-panel { background: #fff; border-radius: 0; box-shadow: none; border-right: 1px solid var(--border); }
+  .review-layout .panel-left { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+  .review-layout .panel-left .panel-body { padding: 24px; min-height: 0; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+  .review-layout .question-scroll-area { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  .review-layout .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .review-layout .q-type-tag { font-size: 14px; font-weight: 600; background: var(--highlight-bg); color: var(--primary); padding: 4px 12px; border-radius: 6px; }
+  .review-layout .q-counter { color: var(--text-sub); font-size: 14px; }
+  .review-layout .q-title { font-size: 16px; line-height: 1.8; margin-bottom: 18px; color: var(--text-main); font-weight: 500; }
+  .review-layout .sub-question-switch { margin: 18px 0 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid #dce7f7; background: linear-gradient(180deg, #f9fbff 0%, #f4f8ff 100%); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .review-layout .sub-question-switch-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-sub); }
+  .review-layout .sub-question-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(91,140,255,0.12); color: #4f7cff; font-weight: 600; }
+  .review-layout .sub-question-switch-actions { display: flex; align-items: center; gap: 8px; }
+  .review-layout .sub-question-switch-btn { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid #d7dfeb; background: #fff; color: var(--text-main); font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .review-layout .sub-question-switch-btn:hover { border-color: #b8c8e6; background: #f6f9ff; }
+  .review-layout .sub-question-switch-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f4f6f9; }
+  .review-layout .sub-question-content { font-weight: 500; color: var(--text-main); }
+  .review-layout .student-answer-block { margin-top: 10px; }
+  .review-layout .student-answer-title { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
+  .review-layout .student-answer-title::before { content: ''; width: 4px; height: 18px; border-radius: 999px; background: var(--primary); }
+  .review-layout .student-answer-box { min-height: 220px; border: 1px solid #dfe6f1; background: #fff; padding: 22px 24px; font-size: 18px; color: #4b5565; position: relative; border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.9); }
+  .review-layout .student-answer-mark { position: absolute; right: 16px; top: -54px; width: 70px; height: 92px; transform: rotate(8deg); display: flex; align-items: center; justify-content: center; }
+  .review-layout .student-answer-mark::before { content: '0'; font-size: 86px; line-height: 1; font-weight: 400; color: #e65c58; font-family: "Bradley Hand", "PingFang SC", "Comic Sans MS", cursive; }
+  .review-layout .student-answer-mark::after { content: ''; position: absolute; width: 46px; height: 68px; border: 4px solid rgba(230, 92, 88, 0.92); border-radius: 50%; }
+  .review-layout .q-nav-buttons { display: flex; gap: 16px; justify-content: center; padding: 16px 24px 20px; border-top: 1px solid var(--border); background: #fff; flex-shrink: 0; }
+  .review-layout .q-nav-buttons .btn { flex: 1; max-width: 160px; height: 44px; border-radius: 22px; font-weight: 500; }
+  .review-page { height: 100%; min-height: 0; background: #f0f3f5; display: flex; flex-direction: column; overflow: hidden; }
+  .review-topbar { height: 68px; background: #60d195; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,0.12); }
+  .review-topbar-grid { width: 36px; height: 36px; border: 2px solid rgba(255,255,255,0.95); border-radius: 7px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 6px; cursor: pointer; }
+  .review-topbar-grid span { background: rgba(255,255,255,0.95); border-radius: 1px; }
+  .review-content-wrap { flex: 1; min-height: 0; overflow: hidden; padding: 16px; }
+  .review-layout { gap: 0; padding: 0; height: 100%; }
+  .review-right-panel { background: #fff; border-radius: 0; box-shadow: none; }
+  .review-left-panel,
+  .review-right-panel { min-height: 0; height: 100%; }
+  .review-right-tabs { height: 72px; display: flex; align-items: center; gap: 38px; padding: 0 18px 0 22px; border-bottom: 1px solid #ededed; background: #fff; }
+  .review-right-tab { font-size: 17px; color: #4e4e4e; font-weight: 600; cursor: pointer; }
+  .review-right-tab.active { color: #60d195; }
+  .review-ask-btn { margin-left: auto; min-width: 72px; height: 42px; border: 1px solid #8fdab3; color: #60d195; background: #fff; border-radius: 4px; font-size: 16px; font-weight: 500; }
+  .review-right-body { padding: 0; background: #fff; overflow-y: auto; overflow-x: hidden; }
+  .review-tab-panel { display: none; }
+  .review-tab-panel.active { display: block; }
+  .review-analysis-wrap { padding: 18px 34px 34px; min-height: 100%; }
+  .review-analysis-block { margin-bottom: 30px; }
+  .review-analysis-title { font-size: 18px; font-weight: 700; color: #2f2f2f; margin-bottom: 14px; }
+  .review-analysis-answer-row { display: flex; align-items: flex-end; gap: 38px; flex-wrap: wrap; color: #4f4f4f; font-size: 17px; line-height: 1.8; }
+  .review-analysis-answer-item { display: inline-flex; align-items: flex-end; gap: 10px; }
+  .review-analysis-answer-item strong { font-size: 34px; line-height: 1; font-family: "Times New Roman", Georgia, serif; font-weight: 600; color: #4d4d4d; }
+  .review-analysis-content { color: #4f4f4f; font-size: 16px; line-height: 2; }
+  .review-analysis-paragraph { margin-bottom: 18px; }
+  .review-analysis-step-title { font-weight: 700; color: #303030; margin: 10px 0 8px; }
+  .review-analysis-list { margin: 0; padding-left: 20px; }
+  .review-analysis-list li { margin-bottom: 10px; }
+  .review-analysis-formula { font-size: 20px; line-height: 2; color: #525252; padding-left: 34px; font-family: "Times New Roman", Georgia, serif; }
+  .review-right-body .anno-item { border-radius: 16px; padding: 18px; box-shadow: 0 8px 18px rgba(31, 42, 68, 0.05); }
+  .review-right-body .anno-tags { margin-bottom: 14px; gap: 10px; }
+  .review-right-body .anno-tags span:last-child { margin-left: auto; }
+  .review-anno-panel { padding: 20px 22px; background: #f7f9fc; min-height: 100%; }
+  .review-anno-meta { display: flex; align-items: center; gap: 8px; color: #7d8799; font-size: 13px; }
+  .review-anno-content { display: flex; flex-direction: column; gap: 14px; }
+  .review-text-card { background: linear-gradient(180deg, #f8fbff 0%, #f6fbf8 100%); border: 1px solid #edf2f7; border-radius: 12px; padding: 16px; }
+  .review-text-main { font-size: 15px; line-height: 1.7; color: #344054; white-space: pre-wrap; word-break: break-word; }
+  .review-image-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .review-image-item { aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; border: 1px solid #e6ebf2; background: #fff; }
+  .review-image-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .review-micro-card { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: linear-gradient(135deg, #f8f4ff 0%, #eef4ff 100%); border: 1px solid #e5defd; }
+  .review-micro-thumb { width: 164px; height: 92px; border-radius: 12px; background: linear-gradient(135deg, #6d5ef9 0%, #2d6bff 100%); position: relative; overflow: hidden; flex-shrink: 0; }
+  .review-micro-thumb::before { content: ''; position: absolute; inset: auto 0 0 0; height: 56%; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(14, 24, 48, 0.32) 100%); }
+  .review-micro-thumb::after { content: '▶'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.9); color: #4a54d1; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+  .review-micro-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .review-micro-title { font-size: 16px; font-weight: 700; color: #313744; }
+  .review-micro-desc { font-size: 14px; line-height: 1.6; color: #677489; }
+  .review-micro-meta { display: flex; align-items: center; gap: 12px; color: #69758a; font-size: 13px; flex-wrap: wrap; }
+  .review-micro-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.72); color: #566072; }
+  .review-voice-card { padding: 14px; border-radius: 12px; background: #f8fbff; border: 1px solid #edf1f7; }
+  .review-voice-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .review-voice-label { font-size: 14px; font-weight: 600; color: #3d4a5f; }
+  .review-voice-time { font-size: 13px; color: #7d8799; }
+  .voice-player { width: 100%; height: 44px; border-radius: 999px; background: #edf5f1; display: flex; align-items: center; padding: 0 16px 0 10px; gap: 12px; }
+  .voice-play-btn { width: 28px; height: 28px; border-radius: 50%; background: #62d29a; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; flex-shrink: 0; cursor: pointer; }
+  .voice-track { flex: 1; height: 6px; background: #d9e5de; border-radius: 999px; position: relative; overflow: hidden; }
+  .voice-track::after { content: ''; position: absolute; left: 0; top: 0; width: 58%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #69d59f, #89dfb1); }
+  .voice-date { font-size: 13px; color: #8b8b8b; }
+  .student-ask-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.38); display: none; align-items: center; justify-content: center; z-index: 30; }
+  .student-ask-modal.show { display: flex; }
+  .student-ask-panel { width: 420px; border-radius: 18px; background: #fff; box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22); overflow: hidden; }
+  .student-ask-header { padding: 24px 24px 10px; }
+  .student-ask-title { font-size: 18px; font-weight: 700; color: #1f2a44; margin-bottom: 12px; }
+  .student-ask-target { font-size: 15px; color: #63708a; }
+  .student-ask-body { padding: 0 24px 22px; }
+  .student-ask-textarea-wrap { border: 1px solid #dbe3ef; border-radius: 10px; background: #fff; padding: 12px 14px 10px; }
+  .student-ask-textarea { width: 100%; height: 126px; border: none; resize: none; outline: none; font-size: 15px; line-height: 1.7; color: #1f2a44; background: transparent; }
+  .student-ask-textarea::placeholder { color: #a5afbf; }
+  .student-ask-count { display: flex; justify-content: flex-end; font-size: 13px; color: #98a2b3; margin-top: 8px; }
+  .student-ask-tools { display: flex; gap: 14px; margin-top: 18px; }
+  .student-ask-tool { width: 72px; height: 72px; border-radius: 12px; border: 1px dashed #d5ddea; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #63708a; cursor: pointer; transition: all 0.2s; }
+  .student-ask-tool:hover { border-color: #60d195; color: #60d195; background: #f8fffb; }
+  .student-ask-tool.active { border-style: solid; border-color: #60d195; color: #60d195; background: #f4fcf8; }
+  .student-ask-tool-icon { font-size: 24px; line-height: 1; }
+  .student-ask-tool-label { font-size: 13px; }
+  .student-ask-footer { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #edf1f6; }
+  .student-ask-footer-btn { height: 56px; border: none; background: #fff; font-size: 16px; cursor: pointer; }
+  .student-ask-footer-btn + .student-ask-footer-btn { border-left: 1px solid #edf1f6; }
+  .student-ask-footer-btn.submit { color: #60d195; font-weight: 600; }
+  .student-ask-footer-btn.cancel { color: #667085; }
+  #view-student-answer-card { overflow: hidden; }
+  .answer-card-page { min-height: 100%; background: #f3f3f3; display: flex; flex-direction: column; }
+  .answer-card-topbar { height: 68px; background: #60d195; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,0.12); }
+  .answer-card-back { display: flex; align-items: center; min-width: 180px; }
+  .answer-card-content { padding: 26px; display: flex; flex-direction: column; gap: 22px; }
+  .answer-card-summary { background: #f8f8f8; border-radius: 10px; padding: 26px 32px; display: flex; align-items: center; gap: 56px; border: 1px solid #ededed; }
+  .answer-card-ring { width: 104px; height: 104px; border-radius: 50%; border: 6px solid #60c991; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #343434; flex-shrink: 0; }
+  .answer-card-ring strong { font-size: 24px; line-height: 1; margin-bottom: 6px; }
+  .answer-card-ring span { font-size: 14px; font-weight: 600; color: #555; }
+  .answer-card-metrics { display: flex; align-items: center; gap: 92px; color: #727272; font-size: 16px; flex-wrap: wrap; }
+  .answer-card-metric strong { font-weight: 400; color: #3e3e3e; }
+  .answer-card-section { display: flex; flex-direction: column; gap: 14px; }
+  .answer-card-legend { display: flex; align-items: center; gap: 18px; font-size: 14px; color: #666; flex-wrap: wrap; }
+  .answer-card-legend-title { font-size: 16px; color: #4d4d4d; }
+  .answer-card-legend-item { display: inline-flex; align-items: center; gap: 8px; }
+  .answer-card-legend-dot { width: 14px; height: 14px; border-radius: 2px; }
+  .answer-card-paper-title { border-top: 1px solid #ebebeb; padding-top: 14px; color: #4d4d4d; font-size: 15px; }
+  .answer-card-grid { display: flex; align-items: center; gap: 34px; flex-wrap: wrap; padding-top: 2px; }
+  .answer-card-item { width: 42px; height: 42px; border: none; border-radius: 8px; font-size: 14px; color: #fff; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+  .answer-card-item.wrong { background: #ff5a57; }
+  .answer-card-item.partial { background: #f7a403; }
+  .answer-card-item.correct { background: #60d195; }
+  .answer-card-item.pending { background: #d7d7d7; color: #666; }
+  .answer-card-item.active { box-shadow: 0 0 0 3px rgba(96, 209, 149, 0.24); transform: translateY(-2px); }
+
+  /* 首页复刻新增样式 */
+  .system-announcement { background: rgba(255,255,255,0.75); padding: 8px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(219, 229, 225, 0.7); font-size: 13px; color: #6e7273; backdrop-filter: blur(8px); }
+  .announce-icon { width: 20px; height: 20px; border-radius: 6px; background: linear-gradient(135deg, #ff925a, #ff6d4a); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .close-btn { margin-left: auto; background: transparent; border: none; font-size: 18px; cursor: pointer; color: #8f8f8f; }
+  #view-student-home .apps-grid { grid-template-columns: repeat(5, minmax(86px, 1fr)) !important; gap: 34px 26px !important; }
+  .badge { background: #ff4d4f; color: #fff; border-radius: 12px; padding: 0 6px; font-size: 12px; margin-left: 4px; display: inline-block; line-height: 18px; }
+  .pending-count { color: #ff9d55; font-size: 13px; margin: 10px 0 14px; display: inline-block; font-weight: 600; }
+  .n-tab { position: relative; }
+  .n-tab .badge { position: absolute; top: 8px; right: 14px; background: transparent; color: inherit; padding: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  
+  <!-- 1. Student Home -->
+  <div id="view-student-home" class="view active" style="background: linear-gradient(180deg, #d8efea 0%, #d9efe9 100%);">
+    <div class="system-announcement">
+      <span class="announce-icon">📢</span> 系统公告：系统将在2026年3月14日22点进行版本升级。更新内容如下：1.拓展资源中心高中学科题型覆盖范围；2.支撑作业组卷灵活编排，调整试卷显示内容。感谢各 <button class="close-btn" onclick="this.parentElement.style.display='none'">×</button>
+    </div>
+    <div class="stu-home">
+      <div class="stu-header" style="background: transparent; box-shadow: none; padding-bottom: 0;">
+        <div class="stu-user-info">
+          <div class="stu-avatar"></div>
+          <div class="home-user-block">
+            <div class="home-user-title">gwt泰斯特学校01</div>
+            <div class="home-user-meta">
+              <span>高一学生1</span>
+              <span>学生</span>
+              <span class="home-level"><span class="home-level-badge"></span>倔强小白III</span>
+            </div>
+            <div class="home-points">
+              <span class="home-point-item"><span class="home-point-icon" style="background:#f7c53a;">★</span>x0</span>
+              <span class="home-point-item"><span class="home-point-icon" style="background:#f57bb7;">✿</span>0</span>
+              <span class="home-point-item"><span class="home-point-icon" style="background:#f4bf7a;">◔</span>4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="stu-main-layout" style="margin-top: 20px;">
+        <div class="stu-apps">
+          <div class="apps-grid">
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #ffa51a, #f0c655);">▷</div>
+              <div class="app-name">在线校园课堂</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #22c972, #84e9b6);">▣</div>
+              <div class="app-name">预习</div>
+            </div>
+            <div class="app-icon" onclick="navTo('student-list')">
+              <div class="app-img" style="background: linear-gradient(135deg, #ff9414, #f4c14d); position: relative;">
+                ≣
+              </div>
+              <div class="app-name">作业</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #ff7433, #ffb17a);">≠</div>
+              <div class="app-name">错题本</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #698bff, #9ba0f4);">↺</div>
+              <div class="app-name">复习</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #2ed88f, #86f0be);">◁</div>
+              <div class="app-name">空中课堂</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #f1b630, #f6d65a);">★</div>
+              <div class="app-name">考试</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #6d8df5, #8ab4ff);">✎</div>
+              <div class="app-name">笔记</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #f1b634, #f6d566);">…</div>
+              <div class="app-name">乐答</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #ff7e3a, #f3a882);">▤</div>
+              <div class="app-name">消息公告</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #24c96e, #7de8b0);">⟡</div>
+              <div class="app-name">我的成长</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-img" style="background: linear-gradient(135deg, #5bd48c, #95efc2);">✦</div>
+              <div class="app-name">更多</div>
+            </div>
+          </div>
+          <div class="home-pagination">
+            <span class="home-page-dot"></span>
+            <span class="home-page-dot active"></span>
+          </div>
+        </div>
+        
+        <div class="stu-sidebar">
+          <div class="notice-tabs">
+            <div class="n-tab">待办<span class="badge">1</span></div>
+            <div class="n-tab active">通知</div>
+            <div class="n-tab">公告<span class="badge">1</span></div>
+          </div>
+          <div class="notice-list">
+            <div class="notice-card" onclick="navTo('student-review', true)" style="position: relative;">
+              <div class="n-title">作业批注</div>
+              <div class="n-desc">老师给你的作业更新了批注，请及时关注</div>
+              <div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border: 1px solid #d7dfdd; border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,0.66);">
+                <span style="font-size: 14px; color: #555d5d;">八年级1.1一次函数</span>
+                <button class="n-btn">去查看</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Student List -->
+  <div id="view-student-list" class="view" style="background: #f2f2f2;">
+    <div class="stu-list-page">
+      <div class="stu-list-topbar student-page-topbar">
+        <div class="stu-list-topbar-left student-page-topbar-left">
+          <div class="stu-list-topbar-btn" onclick="navTo('student-home')"><span class="stu-list-icon">‹</span><span>返回</span></div>
+          <div class="stu-list-topbar-btn" onclick="navTo('student-home')"><span>关闭</span></div>
+        </div>
+        <div class="stu-list-topbar-title">作业管理</div>
+        <div class="stu-list-topbar-right student-page-topbar-right">
+          <span class="student-page-topbar-icon-btn"><span class="stu-list-icon">⌕</span></span>
+          <span class="student-page-topbar-icon-btn"><span class="stu-list-icon">⌯</span></span>
+          <span class="student-page-topbar-icon-btn"><span class="stu-list-icon">∣</span></span>
+        </div>
+      </div>
+
+      <div class="stu-list-tabs">
+        <div class="stu-list-tab active">全部</div>
+        <div class="stu-list-tab">待完成(0)</div>
+        <div class="stu-list-tab">批改任务(1)</div>
+      </div>
+
+      <div class="stu-list-content">
+        <div class="hw-card">
+          <div class="hw-card-header">
+            <div class="hw-name">1123</div>
+            <div class="hw-meta">
+              <span class="hw-meta-item">📄 物理</span>
+              <span class="hw-meta-item">👤 房晓老师</span>
+              <span class="hw-meta-item">🕒 2026-02-25 21:43 ~ 2026-02-26 21:43</span>
+            </div>
+          </div>
+          <div class="hw-detail-card">
+            <div class="hw-detail-main">
+              <div class="hw-paper-thumb">
+                <div class="hw-paper-sheet"></div>
+                <div class="hw-paper-badge">试卷</div>
+              </div>
+              <div class="hw-detail-info">
+                <div class="hw-info-top">
+                  <span class="hw-title-text">七年级物理第一节 长度和时间的测量练习</span>
+                  <span class="hw-tag">分数作业</span>
+                </div>
+                <div class="hw-status-line">
+                  <span>状态: <span class="hw-status-value">已批改</span></span>
+                  <span>得分: 14</span>
+                  <span>同学提交情况: <span class="hw-status-value">1/18</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="hw-actions">
+              <button class="hw-btn" onclick="openStudentQuestion(0, 'student-review')">查看</button>
+              <button class="hw-btn hw-btn-primary" onclick="navTo('student-report')">作业报告</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-header">
+            <div class="hw-name">八年级1.1一次函数</div>
+            <div class="hw-meta">
+              <span class="hw-meta-item">📄 数学</span>
+              <span class="hw-meta-item">👤 房晓老师</span>
+              <span class="hw-meta-item">🕒 2026-02-25 21:21 ~ 2026-02-26 21:21</span>
+            </div>
+          </div>
+          <div class="hw-detail-card">
+            <div class="hw-detail-main">
+              <div class="hw-paper-thumb">
+                <div class="hw-paper-sheet"></div>
+                <div class="hw-paper-badge">试卷</div>
+              </div>
+              <div class="hw-detail-info">
+                <div class="hw-info-top">
+                  <span class="hw-title-text">八年级1.1一次函数</span>
+                  <span class="hw-tag">分数作业</span>
+                </div>
+                <div class="hw-status-line">
+                  <span>状态: <span class="hw-status-value">已批改</span></span>
+                  <span>得分: 3</span>
+                  <span>同学提交情况: <span class="hw-status-value">1/18</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="hw-actions">
+              <button class="hw-btn" onclick="openStudentQuestion(0, 'student-review')">查看</button>
+              <button class="hw-btn hw-btn-primary" onclick="navTo('student-report')">作业报告<span class="hw-btn-dot"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-header">
+            <div class="hw-name">2026-02-26作业</div>
+            <div class="hw-meta">
+              <span class="hw-meta-item">📄 语文</span>
+              <span class="hw-meta-item">👤 房晓老师</span>
+              <span class="hw-meta-item">🧾 线上作业</span>
+              <span class="hw-meta-item">🕒 2026-02-21 00:00 ~ 2026-02-26 17:14</span>
+            </div>
+          </div>
+          <div class="hw-detail-card">
+            <div class="hw-detail-main">
+              <div class="hw-paper-thumb">
+                <div class="hw-paper-sheet"></div>
+                <div class="hw-paper-badge">试卷</div>
+              </div>
+              <div class="hw-detail-info">
+                <div class="hw-info-top">
+                  <span class="hw-title-text">乡土中国：《无为政治》《长老统治》配套练习</span>
+                  <span class="hw-tag">对错作业</span>
+                  <span class="hw-tag">课前</span>
+                </div>
+                <div class="hw-status-line">
+                  <span>状态: <span class="hw-status-value">已批改</span></span>
+                  <span>得分: 8</span>
+                  <span>同学提交情况: <span class="hw-status-value">1/18</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="hw-actions">
+              <button class="hw-btn" onclick="openStudentQuestion(0, 'student-review')">查看</button>
+              <button class="hw-btn hw-btn-primary">作业报告</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Student Report -->
+  <div id="view-student-report" class="view" style="background: #f3f3f3;">
+    <div class="report-page">
+      <div class="report-topbar student-page-topbar">
+        <div class="report-topbar-left student-page-topbar-left">
+          <div class="report-topbar-btn" onclick="navTo('student-list')"><span class="report-topbar-icon">‹</span><span>返回</span></div>
+          <div class="report-topbar-btn" onclick="navTo('student-home')"><span>关闭</span></div>
+        </div>
+        <div class="report-topbar-title">02月25日英语听力...丨英语</div>
+        <div class="report-topbar-right student-page-topbar-right">
+          <span class="student-page-topbar-icon-btn"><span class="report-topbar-icon">⌂</span></span>
+          <span class="student-page-topbar-icon-btn"><span class="report-topbar-icon">◔</span></span>
+          <span class="student-page-topbar-icon-btn"><span class="report-topbar-icon">⌵</span></span>
+        </div>
+      </div>
+
+      <div class="report-tabs">
+        <div class="report-tab">首次报告</div>
+      </div>
+
+      <div class="report-content">
+        <div class="report-section">
+          <div class="report-section-title">成绩概况</div>
+          <div class="report-overview">
+            <div class="report-metric">
+              <div class="r-main">
+                <div class="r-val">3</div>
+                <div class="r-badge">不及格</div>
+              </div>
+              <div class="r-label">得分</div>
+              <div class="r-pill-row">
+                <span>最高 3.0</span>
+                <span>平均 3</span>
+              </div>
+            </div>
+            <div class="report-metric">
+              <div class="r-main">
+                <div class="r-val">43"</div>
+              </div>
+              <div class="r-label">作业用时</div>
+              <div class="r-pill-row">
+                <span>最短 43"</span>
+                <span>平均 43"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <div class="report-section-title">题目分析</div>
+          <div class="report-analysis-subtitle">听力题 <span style="color: #a0a0a0;">(平均得分3)</span></div>
+          <div class="q-grid">
+            <div class="q-circle-wrap" data-report-question="1">
+              <div class="q-progress" style="--progress: 0deg;"><div class="q-circle">0%</div></div>
+              <div class="q-label">第1题<span class="mini-dot"></span></div>
+            </div>
+            <div class="q-circle-wrap" data-report-question="2">
+              <div class="q-progress" style="--progress: 0deg;"><div class="q-circle">0%</div></div>
+              <div class="q-label">第2题</div>
+            </div>
+            <div class="q-circle-wrap" data-report-question="3">
+              <div class="q-progress" style="--progress: 0deg;"><div class="q-circle">0%</div></div>
+              <div class="q-label">第3题<span class="mini-dot"></span></div>
+            </div>
+            <div class="q-circle-wrap" data-report-question="4">
+              <div class="q-progress" style="--progress: 0deg;"><div class="q-circle">0%</div></div>
+              <div class="q-label">第4题<span class="mini-dot"></span></div>
+            </div>
+            <div class="q-circle-wrap" data-report-question="5">
+              <div class="q-progress" style="--progress: 0deg;"><div class="q-circle">0%</div></div>
+              <div class="q-label">第5题</div>
+            </div>
+            <div class="q-circle-wrap" data-report-question="6">
+              <div class="q-progress" style="--progress: 119.88deg;"><div class="q-circle">33.3%</div></div>
+              <div class="q-label">第6题</div>
+            </div>
+            <div class="q-circle-wrap" data-report-question="7">
+              <div class="q-progress" style="--progress: 90deg;"><div class="q-circle">25%</div></div>
+              <div class="q-label">第7题</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-ai-entry">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Student Review (Single Question) -->
+  <div id="view-student-review" class="view">
+    <div class="review-page">
+      <div class="review-topbar student-page-topbar">
+        <div class="review-topbar-left student-page-topbar-left">
+          <div class="review-topbar-btn" onclick="navTo('student-report')"><span class="stu-list-icon">‹</span><span>返回</span></div>
+          <div class="review-topbar-btn" onclick="navTo('student-home')"><span>关闭</span></div>
+        </div>
+        <div class="review-topbar-title" id="student-review-title">八年级1.1一次函数</div>
+        <div class="review-topbar-right student-page-topbar-right">
+          <div class="review-topbar-grid" onclick="navTo('student-answer-card')">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+      <div class="review-content-wrap">
+        <div class="panel-layout review-layout">
+          <div class="panel panel-left review-left-panel">
+            <div class="panel-body">
+              <div class="question-scroll-area">
+                <div class="q-header">
+                  <span class="q-type-tag" id="student-review-type">解答题</span>
+                  <span class="q-counter" id="student-review-counter">2/7题</span>
+                </div>
+                <div class="q-title" id="student-questionTitle"></div>
+                <div class="student-answer-block">
+                  <div class="student-answer-title">作答内容</div>
+                  <div class="student-answer-box" id="student-review-answer-box">
+                    <span id="student-review-answer-text">AB=5</span>
+                    <div class="student-answer-mark"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="q-nav-buttons">
+              <button class="btn" id="student-review-prev" onclick="stepStudentQuestion(-1)" disabled>上一题</button>
+              <button class="btn btn-primary" id="student-review-next" onclick="stepStudentQuestion(1)">下一题</button>
+            </div>
+          </div>
+
+          <div class="panel panel-right review-right-panel">
+            <div class="review-right-tabs">
+              <div class="review-right-tab active" data-review-tab="analysis" onclick="switchReviewTab('analysis')">答案解析</div>
+              <div class="review-right-tab" data-review-tab="annotation" onclick="switchReviewTab('annotation')">老师批注</div>
+              <button class="review-ask-btn" onclick="openStudentAskModal()">提问</button>
+            </div>
+            <div class="panel-body review-right-body">
+              <div class="review-tab-panel review-analysis-wrap active" id="student-review-analysis">
+                <div class="review-analysis-block">
+                  <div class="review-analysis-title">答案：</div>
+                  <div class="review-analysis-answer-row" id="student-review-analysis-answer"></div>
+                </div>
+                <div class="review-analysis-block">
+                  <div class="review-analysis-title">解析：</div>
+                  <div class="review-analysis-content" id="student-review-analysis-content"></div>
+                </div>
+              </div>
+              <div class="review-tab-panel review-anno-panel" id="student-review-annotation">
+                <div class="anno-list" id="student-anno-list">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="student-ask-modal" id="student-ask-modal" onclick="handleStudentAskMask(event)">
+    <div class="student-ask-panel">
+      <div class="student-ask-header">
+        <div class="student-ask-title">提问</div>
+        <div class="student-ask-target">正在向 厉晓老师(物理) 提问</div>
+      </div>
+      <div class="student-ask-body">
+        <div class="student-ask-textarea-wrap">
+          <textarea class="student-ask-textarea" id="student-ask-textarea" maxlength="500" placeholder="请输入问题描述" oninput="updateStudentAskCount()"></textarea>
+          <div class="student-ask-count"><span id="student-ask-count">0</span>/500</div>
+        </div>
+        <div class="student-ask-tools">
+          <button class="student-ask-tool" type="button" id="student-ask-photo" onclick="toggleStudentAskTool('photo')">
+            <span class="student-ask-tool-icon">🖼️</span>
+            <span class="student-ask-tool-label">照片</span>
+          </button>
+          <button class="student-ask-tool" type="button" id="student-ask-voice" onclick="toggleStudentAskTool('voice')">
+            <span class="student-ask-tool-icon">🎤</span>
+            <span class="student-ask-tool-label">录音</span>
+          </button>
+        </div>
+      </div>
+      <div class="student-ask-footer">
+        <button class="student-ask-footer-btn cancel" type="button" onclick="closeStudentAskModal()">取消</button>
+        <button class="student-ask-footer-btn submit" type="button" onclick="submitStudentAsk()">提交</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-student-answer-card" class="view">
+    <div class="answer-card-page">
+      <div class="answer-card-topbar student-page-topbar">
+        <div class="answer-card-back">
+          <div class="student-page-topbar-btn" onclick="navTo('student-review')"><span>‹</span><span>返回</span></div>
+        </div>
+        <div class="answer-card-topbar-title" id="student-answer-card-title">八年级1.1一次函数</div>
+        <div class="student-page-topbar-placeholder"></div>
+      </div>
+      <div class="answer-card-content">
+        <div class="answer-card-summary">
+          <div class="answer-card-ring">
+            <strong>3</strong>
+            <span>得分</span>
+          </div>
+          <div class="answer-card-metrics">
+            <div class="answer-card-metric">用时：<strong>0.7分钟</strong></div>
+            <div class="answer-card-metric">答对：<strong>0题(共7题)</strong></div>
+            <div class="answer-card-metric">班级平均分：<strong>3分</strong></div>
+          </div>
+        </div>
+        <div class="answer-card-section">
+          <div class="answer-card-legend">
+            <span class="answer-card-legend-title">答题情况</span>
+            <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#60d195;"></span><span>全对</span></span>
+            <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#f7a403;"></span><span>部分对</span></span>
+            <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#ff5a57;"></span><span>全错</span></span>
+            <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#d7d7d7;"></span><span>待批</span></span>
+          </div>
+          <div class="answer-card-paper-title" id="student-answer-card-paper-title">解答题</div>
+          <div class="answer-card-grid" id="student-answer-card-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Mock Data
+const uploadedStepImages = ['步骤1', '步骤2', '步骤3', '步骤4'].map((label, index) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
+    <defs>
+      <linearGradient id="bg${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f6fbf9" />
+        <stop offset="100%" stop-color="#e8f6f1" />
+      </linearGradient>
+    </defs>
+    <rect width="300" height="400" rx="24" fill="url(#bg${index})" />
+    <rect x="26" y="24" width="248" height="352" rx="18" fill="#ffffff" stroke="#d8ebe4" stroke-width="2" />
+    <rect x="48" y="54" width="84" height="28" rx="14" fill="#1fb5ab" opacity="0.14" />
+    <text x="90" y="73" text-anchor="middle" font-size="14" fill="#1fb5ab" font-family="PingFang SC, Arial">${label}</text>
+    <text x="150" y="132" text-anchor="middle" font-size="20" fill="#304156" font-family="PingFang SC, Arial">上传的错题解析</text>
+    <text x="150" y="166" text-anchor="middle" font-size="20" fill="#304156" font-family="PingFang SC, Arial">步骤示意图</text>
+    <rect x="58" y="206" width="184" height="10" rx="5" fill="#e6f5f1" />
+    <rect x="58" y="232" width="154" height="10" rx="5" fill="#edf3ef" />
+    <rect x="58" y="258" width="168" height="10" rx="5" fill="#edf3ef" />
+    <rect x="58" y="302" width="72" height="26" rx="13" fill="#1fb5ab" opacity="0.12" />
+    <text x="94" y="320" text-anchor="middle" font-size="12" fill="#1fb5ab" font-family="PingFang SC, Arial">步骤截图</text>
+  </svg>
+`)}`);
+let annotations = [
+  { id: 5, type: 'text', time: '2026-03-25 09:30', text: '这道题大家错的比较多，主要是没有掌握一次函数的截距和斜率的几何意义。请大家仔细看我上传的解析过程：\n1. b=-1时，y=2x-1\n2. 令y=0求A点，令x=0求B点', images: uploadedStepImages },
+  { id: 4, type: 'micro', time: '2026-03-24 10:30', title: '一次函数截距与斜率专题微课', duration: '02:30', desc: '结合图像理解A点、B点坐标求法，并演示线段AB长度计算。' },
+  { id: 3, type: 'voice', time: '2026-03-23 15:20' },
+  { id: 2, type: 'voice', time: '2026-03-22 09:10' },
+  { id: 1, type: 'micro', time: '2026-03-21 14:00', title: '基础复习微课', duration: '01:48', desc: '回顾一次函数表达式、图像和坐标轴交点的基础概念。' }
+];
+
+let expanded = false;
+let studentHasReadLatest = false;
+let studentReviewTab = 'analysis';
+const studentSubQuestionIndexMap = {};
+const studentAskState = { photo: false, voice: false };
+const studentHomeworkMeta = {
+  title: '八年级1.1一次函数',
+  typeLabel: '解答题'
+};
+const answerCardQuestions = [
+  {
+    number: 1,
+    status: 'wrong',
+    stem: '在平面直角坐标系中，已知直线l:y=2x+b与x轴交于点A，与y轴交于点B。点C(1,3)在直线l上方。过点C作CD⊥x轴于点D，连接BC。',
+    subTitle: '第1小题',
+    subProgress: '1/3',
+    subQuestion: '(1)若b=-1，求点A、点B的坐标，并计算线段AB的长度。',
+    answerText: 'AB=5',
+    analysisAnswers: ['点 A 坐标：(1/2,0)', '点 B 坐标：(0,-1)', '线段 AB 长度：√5/2'],
+    analysisHtml: `
+      <div class="review-analysis-paragraph">已知直线 l：y = 2x + b，当 b = -1 时，直线方程为 y = 2x - 1。</div>
+      <div class="review-analysis-step-title">步骤 1：求点 A、B 的坐标</div>
+      <ul class="review-analysis-list">
+        <li>点 A：直线与 x 轴交点，此时 y = 0</li>
+      </ul>
+      <div class="review-analysis-formula">0 = 2x - 1</div>
+      <div class="review-analysis-formula">2x = 1</div>
+      <div class="review-analysis-formula">x = 1/2</div>
+      <div class="review-analysis-paragraph">所以 A（1/2,0）。</div>
+      <ul class="review-analysis-list">
+        <li>点 B：直线与 y 轴交点，此时 x = 0</li>
+      </ul>
+      <div class="review-analysis-formula">y = 2 × 0 - 1 = -1</div>
+      <div class="review-analysis-paragraph">所以 B（0,-1）。</div>
+      <div class="review-analysis-step-title">步骤 2：计算线段 AB 的长度</div>
+      <div class="review-analysis-formula">AB = √[(1/2 - 0)² + (0 - (-1))²]</div>
+      <div class="review-analysis-formula">= √(1/4 + 1)</div>
+      <div class="review-analysis-formula">= √5/2</div>
+    `
+  },
+  {
+    number: 2,
+    status: 'wrong',
+    stem: '已知一次函数 y = 2x + b 的图像经过点C(1,3)上方区域，请结合图形关系分析坐标轴交点与线段长度。',
+    subQuestions: [
+      {
+        label: '第1小题',
+        progress: '1/3',
+        content: '(1)若b=-1，求点A、点B的坐标，并计算线段AB的长度。',
+        answerText: 'AB=√5/2',
+        analysisAnswers: ['点 A 坐标：(1/2,0)', '点 B 坐标：(0,-1)', '线段 AB 长度：√5/2'],
+        analysisHtml: `
+          <div class="review-analysis-paragraph">当 b = -1 时，直线方程为 y = 2x - 1。</div>
+          <div class="review-analysis-step-title">步骤 1：求坐标轴交点</div>
+          <div class="review-analysis-formula">y = 0，得 x = 1/2</div>
+          <div class="review-analysis-formula">x = 0，得 y = -1</div>
+          <div class="review-analysis-paragraph">所以 A（1/2,0），B（0,-1）。</div>
+          <div class="review-analysis-step-title">步骤 2：代入距离公式</div>
+          <div class="review-analysis-formula">AB = √[(1/2)² + 1²] = √5/2</div>
+        `
+      },
+      {
+        label: '第2小题',
+        progress: '2/3',
+        content: '(2)若△BCD的面积为6，求点D的坐标，并说明推导过程。',
+        answerText: 'D=(4,0)',
+        analysisAnswers: ['点 D 坐标：(4,0)', '线段 CD 长度：3', '线段 BD 长度：4'],
+        analysisHtml: `
+          <div class="review-analysis-paragraph">由题意知 CD ⊥ x 轴，且点 C 的纵坐标为 3，因此 CD = 3。</div>
+          <div class="review-analysis-step-title">步骤 1：利用三角形面积公式求 BD</div>
+          <div class="review-analysis-formula">S△BCD = 1/2 × BD × CD = 6</div>
+          <div class="review-analysis-formula">1/2 × BD × 3 = 6</div>
+          <div class="review-analysis-formula">BD = 4</div>
+          <div class="review-analysis-step-title">步骤 2：求点 D 的坐标</div>
+          <div class="review-analysis-paragraph">点 B 的坐标为（0,-1），D 在 x 轴上，结合图形可得 D 位于点 B 右侧，因此 D（4,0）。</div>
+        `
+      },
+      {
+        label: '第3小题',
+        progress: '3/3',
+        content: '(3)在y轴上是否存在点P，使△PAB为等腰三角形？若存在，求出点P坐标。',
+        answerText: 'P₁(0,1/4)，P₂(0,-5/4)',
+        analysisAnswers: ['存在 2 个满足条件的点 P', '点 P₁ 坐标：(0,1/4)', '点 P₂ 坐标：(0,-5/4)'],
+        analysisHtml: `
+          <div class="review-analysis-paragraph">点 P 在 y 轴上，可设 P（0,m）。结合 A、B 坐标分类讨论。</div>
+          <div class="review-analysis-step-title">步骤 1：当 PA = PB 时</div>
+          <div class="review-analysis-formula">√[(1/2)² + m²] = |m + 1|</div>
+          <div class="review-analysis-paragraph">解得 m = 1/4。</div>
+          <div class="review-analysis-step-title">步骤 2：当 PA = AB 时</div>
+          <div class="review-analysis-formula">√[(1/2)² + m²] = √5/2</div>
+          <div class="review-analysis-paragraph">保留有效解 m = -5/4。</div>
+          <div class="review-analysis-paragraph">所以满足条件的点 P 为（0,1/4）和（0,-5/4）。</div>
+        `
+      }
+    ]
+  },
+  {
+    number: 3,
+    status: 'wrong',
+    stem: '请继续根据一次函数图像与坐标轴关系，判断点的位置并分析满足条件的线段长度。',
+    subTitle: '第3小题',
+    subProgress: '3/3',
+    subQuestion: '(3)在y轴上是否存在点P，使△PAB为等腰三角形？若存在，求出点P坐标。',
+    answerText: 'P不存在',
+    analysisAnswers: ['存在 2 个满足条件的点 P', '点 P₁ 坐标：(0,1/4)', '点 P₂ 坐标：(0,-5/4)'],
+    analysisHtml: `
+      <div class="review-analysis-paragraph">点 P 在 y 轴上，可设 P（0,m）。结合 A、B 坐标可分三种等腰情况分类讨论。</div>
+      <div class="review-analysis-step-title">步骤 1：当 PA = PB 时</div>
+      <div class="review-analysis-formula">√[(1/2)² + m²] = |m + 1|</div>
+      <div class="review-analysis-paragraph">解得 m = 1/4。</div>
+      <div class="review-analysis-step-title">步骤 2：当 PA = AB 时</div>
+      <div class="review-analysis-formula">√[(1/2)² + m²] = √5/2</div>
+      <div class="review-analysis-paragraph">解得 m = ±1，但结合点 B 已在 y 轴上，保留不同于 B 的解 m = -5/4。</div>
+      <div class="review-analysis-paragraph">所以存在两个满足条件的点 P，分别为（0,1/4）和（0,-5/4）。</div>
+    `
+  },
+  {
+    number: 4,
+    status: 'wrong',
+    stem: '阅读函数图像的变换信息，并结合待定系数法求新的函数解析式。',
+    subTitle: '第1小题',
+    subProgress: '1/2',
+    subQuestion: '(1)若直线经过点(2,5)且与原直线平行，求新直线解析式。',
+    answerText: 'y=2x+5',
+    analysisAnswers: ['平行直线斜率相同', '新直线解析式：y = 2x + 1'],
+    analysisHtml: `
+      <div class="review-analysis-paragraph">平行直线的斜率保持不变，因此新直线斜率仍为 2。</div>
+      <div class="review-analysis-formula">设新直线为 y = 2x + c</div>
+      <div class="review-analysis-formula">5 = 2 × 2 + c</div>
+      <div class="review-analysis-formula">c = 1</div>
+      <div class="review-analysis-paragraph">所以新直线解析式为 y = 2x + 1。</div>
+    `
+  },
+  {
+    number: 5,
+    status: 'wrong',
+    stem: '观察一次函数图像的增减性和交点位置，完成区间判断题。',
+    subTitle: '第2小题',
+    subProgress: '2/2',
+    subQuestion: '(2)判断当x>1时，函数值y与3的大小关系，并说明原因。',
+    answerText: 'y<3',
+    analysisAnswers: ['当 x > 1 时，y > 1', '与 3 的大小需继续代入比较'],
+    analysisHtml: `
+      <div class="review-analysis-paragraph">函数 y = 2x - 1 为增函数，因此随着 x 增大，y 也增大。</div>
+      <div class="review-analysis-formula">当 x = 1 时，y = 1</div>
+      <div class="review-analysis-formula">当 x > 2 时，y = 2x - 1 > 3</div>
+      <div class="review-analysis-paragraph">因此不能直接判断恒有 y < 3，应分区间讨论。</div>
+    `
+  },
+  {
+    number: 6,
+    status: 'partial',
+    stem: '根据图像与表格数据，分析函数在不同区间内的增减趋势并完成填空。',
+    subTitle: '第1小题',
+    subProgress: '1/1',
+    subQuestion: '(1)当-1≤x≤2时，写出函数值的变化范围。',
+    answerText: '0≤y≤3',
+    analysisAnswers: ['最小值：-3', '最大值：3', '函数值范围：-3≤y≤3'],
+    analysisHtml: `
+      <div class="review-analysis-paragraph">将区间端点代入函数 y = 2x - 1 可得到函数值范围。</div>
+      <div class="review-analysis-formula">x = -1 时，y = -3</div>
+      <div class="review-analysis-formula">x = 2 时，y = 3</div>
+      <div class="review-analysis-paragraph">由于函数单调递增，所以函数值范围为 -3≤y≤3。</div>
+    `
+  },
+  {
+    number: 7,
+    status: 'partial',
+    stem: '结合图像与实际情境，判断函数模型是否成立，并写出理由。',
+    subTitle: '第1小题',
+    subProgress: '1/1',
+    subQuestion: '(1)若实际情境要求函数值始终不小于0，x应满足什么条件？',
+    answerText: 'x≥0',
+    analysisAnswers: ['函数值不小于 0', '解得 x ≥ 1/2'],
+    analysisHtml: `
+      <div class="review-analysis-paragraph">题意要求 y ≥ 0，将函数表达式代入不等式即可。</div>
+      <div class="review-analysis-formula">2x - 1 ≥ 0</div>
+      <div class="review-analysis-formula">2x ≥ 1</div>
+      <div class="review-analysis-formula">x ≥ 1/2</div>
+      <div class="review-analysis-paragraph">所以满足条件的自变量范围为 x ≥ 1/2。</div>
+    `
+  }
+];
+let currentStudentQuestionIndex = 1;
+
+function renderStudentAnnos() {
+  const list = document.getElementById('student-anno-list');
+  if (!list) return;
+  list.innerHTML = annotations.map(a => {
+    let contentHtml = '';
+
+    if (a.type === 'text') {
+      const imagesHtml = (a.images || []).map(img => `
+        <div class="review-image-item">
+          <img src="${img}" alt="老师批注配图">
+        </div>
+      `).join('');
+
+      contentHtml = `
+        <div class="review-anno-content">
+          <div class="review-text-card">
+            <div class="review-text-main">${a.text || ''}</div>
+          </div>
+          ${imagesHtml ? `<div class="review-image-grid">${imagesHtml}</div>` : ''}
+        </div>
+      `;
+    } else if (a.type === 'micro') {
+      contentHtml = `
+        <div class="review-micro-card">
+          <div class="review-micro-thumb"></div>
+          <div class="review-micro-info">
+            <div class="review-micro-title">${a.title || '老师微课讲解'}</div>
+            <div class="review-micro-desc">${a.desc || '结合题目讲解关键解题步骤。'}</div>
+            <div class="review-micro-meta">
+              <span class="review-micro-pill">时长 ${a.duration || '02:30'}</span>
+              <span>适合跟着题干同步复盘</span>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (a.type === 'voice') {
+      contentHtml = `
+        <div class="review-voice-card">
+          <div class="review-voice-head">
+            <span class="review-voice-label">老师语音讲解</span>
+            <span class="review-voice-time">00′00″ / 0′45″</span>
+          </div>
+          <div class="voice-player">
+            <div class="voice-play-btn" onclick="studentPlayLatest()">▶</div>
+            <div class="voice-track"></div>
+            <div class="voice-date">点击播放本条批注</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const typeLabel = a.type === 'voice' ? '语音批注' : (a.type === 'micro' ? '微课批注' : '图文批注');
+    const tagClass = a.type === 'voice' ? 'tag-voice' : (a.type === 'micro' ? 'tag-micro' : 'tag-text');
+
+    return `
+      <div class="anno-item">
+        <div class="anno-tags">
+          <span class="tag ${tagClass}">${typeLabel}</span>
+          <span class="review-anno-meta">老师批注</span>
+          <span class="review-anno-meta">发送于 ${a.time}</span>
+        </div>
+        ${contentHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function studentPlayLatest() {
+  alert("🎵 正在播放老师批注...");
+  renderStudentAnnos();
+}
+
+function openStudentAskModal() {
+  const modal = document.getElementById('student-ask-modal');
+  if (!modal) return;
+  modal.classList.add('show');
+  updateStudentAskCount();
+}
+
+function resetStudentAskModal() {
+  const textarea = document.getElementById('student-ask-textarea');
+  if (textarea) textarea.value = '';
+  studentAskState.photo = false;
+  studentAskState.voice = false;
+  ['photo', 'voice'].forEach(type => {
+    const toolEl = document.getElementById(`student-ask-${type}`);
+    if (toolEl) toolEl.classList.remove('active');
+  });
+  updateStudentAskCount();
+}
+
+function closeStudentAskModal() {
+  const modal = document.getElementById('student-ask-modal');
+  if (!modal) return;
+  modal.classList.remove('show');
+}
+
+function handleStudentAskMask(event) {
+  if (event.target.id === 'student-ask-modal') closeStudentAskModal();
+}
+
+function updateStudentAskCount() {
+  const textarea = document.getElementById('student-ask-textarea');
+  const countEl = document.getElementById('student-ask-count');
+  if (textarea && countEl) countEl.textContent = String(textarea.value.length);
+}
+
+function toggleStudentAskTool(type) {
+  studentAskState[type] = !studentAskState[type];
+  const toolEl = document.getElementById(`student-ask-${type}`);
+  if (toolEl) toolEl.classList.toggle('active', studentAskState[type]);
+}
+
+function submitStudentAsk() {
+  const textarea = document.getElementById('student-ask-textarea');
+  const questionText = textarea?.value.trim() || '';
+  if (!questionText) {
+    alert('请输入问题描述');
+    return;
+  }
+  closeStudentAskModal();
+  resetStudentAskModal();
+  alert('提问已提交');
+}
+
+function switchReviewTab(tab) {
+  studentReviewTab = tab;
+  document.querySelectorAll('[data-review-tab]').forEach(el => {
+    el.classList.toggle('active', el.dataset.reviewTab === tab);
+  });
+  const analysisPanel = document.getElementById('student-review-analysis');
+  const annotationPanel = document.getElementById('student-review-annotation');
+  if (analysisPanel) analysisPanel.classList.toggle('active', tab === 'analysis');
+  if (annotationPanel) annotationPanel.classList.toggle('active', tab === 'annotation');
+}
+
+function renderAnswerCard() {
+  const grid = document.getElementById('student-answer-card-grid');
+  if (!grid) return;
+  grid.innerHTML = answerCardQuestions.map(item => `
+    <button class="answer-card-item ${item.status} ${item.number - 1 === currentStudentQuestionIndex ? 'active' : ''}" onclick="openAnswerQuestion(${item.number})">${item.number}</button>
+  `).join('');
+}
+
+function openAnswerQuestion(number) {
+  openStudentQuestion(number - 1, 'student-review');
+}
+
+function bindReportQuestionEvents() {
+  document.querySelectorAll('[data-report-question]').forEach((el) => {
+    const questionNumber = Number(el.dataset.reportQuestion);
+    el.onclick = () => openStudentQuestion(questionNumber - 1, 'student-review');
+  });
+}
+
+function renderReportQuestionState() {
+  document.querySelectorAll('[data-report-question]').forEach((el) => {
+    const questionNumber = Number(el.dataset.reportQuestion);
+    el.classList.toggle('active', questionNumber - 1 === currentStudentQuestionIndex);
+  });
+}
+
+function buildAnalysisAnswerHtml(answerList) {
+  return answerList.map(item => {
+    const [label, value] = item.split('：');
+    if (!value) {
+      return `<span class="review-analysis-answer-item"><strong>${item}</strong></span>`;
+    }
+    return `<span class="review-analysis-answer-item">${label}：<strong>${value}</strong></span>`;
+  }).join('');
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => {
+    if (char === '&') return '&amp;';
+    if (char === '<') return '&lt;';
+    if (char === '>') return '&gt;';
+    if (char === '"') return '&quot;';
+    return '&#39;';
+  });
+}
+
+function getStudentSubQuestions(question) {
+  if (question?.subQuestions?.length) return question.subQuestions;
+  if (question?.subTitle || question?.subQuestion) {
+    return [{
+      label: question.subTitle || '第1小题',
+      progress: question.subProgress || '',
+      content: question.subQuestion || ''
+    }];
+  }
+  return [];
+}
+
+function getStudentCurrentSubQuestionIndex() {
+  const currentQuestion = answerCardQuestions[currentStudentQuestionIndex];
+  const subQuestions = getStudentSubQuestions(currentQuestion);
+  if (!subQuestions.length) return 0;
+  const current = studentSubQuestionIndexMap[currentStudentQuestionIndex] || 0;
+  return Math.max(0, Math.min(subQuestions.length - 1, current));
+}
+
+function getStudentCurrentQuestionContent(question = answerCardQuestions[currentStudentQuestionIndex]) {
+  if (!question) return null;
+  const subQuestions = getStudentSubQuestions(question);
+  if (!subQuestions.length) return question;
+  return subQuestions[getStudentCurrentSubQuestionIndex()] || subQuestions[0];
+}
+
+function buildStudentQuestionTitleHtml(question) {
+  const stemHtml = escapeHtml(question?.stem || '');
+  const subQuestions = getStudentSubQuestions(question);
+  if (!subQuestions.length) return stemHtml;
+  const currentIndex = getStudentCurrentSubQuestionIndex();
+  const currentSub = subQuestions[currentIndex];
+  const prevDisabled = currentIndex === 0 ? 'disabled' : '';
+  const nextDisabled = currentIndex === subQuestions.length - 1 ? 'disabled' : '';
+  const progress = currentSub.progress ? `<span>${escapeHtml(currentSub.progress)}</span>` : '';
+  return `
+    ${stemHtml}<br><br>
+    <div class="sub-question-switch">
+      <div class="sub-question-switch-label">
+        <span class="sub-question-chip">${escapeHtml(currentSub.label)}</span>
+        ${progress}
+      </div>
+      <div class="sub-question-switch-actions">
+        <button class="sub-question-switch-btn" type="button" onclick="switchStudentSubQuestion(-1)" ${prevDisabled}>上一小题</button>
+        <button class="sub-question-switch-btn" type="button" onclick="switchStudentSubQuestion(1)" ${nextDisabled}>下一小题</button>
+      </div>
+    </div>
+    <div class="sub-question-content">${escapeHtml(currentSub.content)}</div>
+  `;
+}
+
+function renderStudentQuestionTitle() {
+  const currentQuestion = answerCardQuestions[currentStudentQuestionIndex];
+  const titleEl = document.getElementById('student-questionTitle');
+  if (!titleEl || !currentQuestion) return;
+  titleEl.innerHTML = buildStudentQuestionTitleHtml(currentQuestion);
+}
+
+function switchStudentSubQuestion(step) {
+  const currentQuestion = answerCardQuestions[currentStudentQuestionIndex];
+  const subQuestions = getStudentSubQuestions(currentQuestion);
+  if (!subQuestions.length) return;
+  const currentIndex = getStudentCurrentSubQuestionIndex();
+  const nextIndex = currentIndex + step;
+  if (nextIndex < 0 || nextIndex >= subQuestions.length) return;
+  studentSubQuestionIndexMap[currentStudentQuestionIndex] = nextIndex;
+  renderStudentReviewQuestion();
+}
+
+function renderStudentReviewQuestion() {
+  const currentQuestion = answerCardQuestions[currentStudentQuestionIndex];
+  if (!currentQuestion) return;
+  const currentContent = getStudentCurrentQuestionContent(currentQuestion) || currentQuestion;
+  const total = answerCardQuestions.length;
+  const titleEl = document.getElementById('student-review-title');
+  const reviewTypeEl = document.getElementById('student-review-type');
+  const reviewCounterEl = document.getElementById('student-review-counter');
+  const answerTextEl = document.getElementById('student-review-answer-text');
+  const analysisAnswerEl = document.getElementById('student-review-analysis-answer');
+  const analysisContentEl = document.getElementById('student-review-analysis-content');
+  const answerCardTitleEl = document.getElementById('student-answer-card-title');
+  const answerCardPaperTitleEl = document.getElementById('student-answer-card-paper-title');
+  const prevBtn = document.getElementById('student-review-prev');
+  const nextBtn = document.getElementById('student-review-next');
+  if (titleEl) titleEl.textContent = studentHomeworkMeta.title;
+  if (reviewTypeEl) reviewTypeEl.textContent = studentHomeworkMeta.typeLabel;
+  if (reviewCounterEl) reviewCounterEl.textContent = `${currentQuestion.number}/${total}题`;
+  renderStudentQuestionTitle();
+  if (answerTextEl) answerTextEl.textContent = currentContent.answerText || '';
+  if (analysisAnswerEl) analysisAnswerEl.innerHTML = buildAnalysisAnswerHtml(currentContent.analysisAnswers || []);
+  if (analysisContentEl) analysisContentEl.innerHTML = currentContent.analysisHtml || '';
+  if (answerCardTitleEl) answerCardTitleEl.textContent = studentHomeworkMeta.title;
+  if (answerCardPaperTitleEl) answerCardPaperTitleEl.textContent = studentHomeworkMeta.typeLabel;
+  if (prevBtn) prevBtn.disabled = currentStudentQuestionIndex === 0;
+  if (nextBtn) nextBtn.disabled = currentStudentQuestionIndex === total - 1;
+  renderAnswerCard();
+  renderReportQuestionState();
+}
+
+function openStudentQuestion(index, targetView = 'student-review') {
+  currentStudentQuestionIndex = Math.max(0, Math.min(answerCardQuestions.length - 1, index));
+  renderStudentReviewQuestion();
+  navTo(targetView);
+  switchReviewTab('analysis');
+}
+
+function stepStudentQuestion(step) {
+  const nextIndex = currentStudentQuestionIndex + step;
+  if (nextIndex < 0 || nextIndex >= answerCardQuestions.length) return;
+  openStudentQuestion(nextIndex, 'student-review');
+}
+
+function updateStudentNotifications() {
+  const showBadge = !studentHasReadLatest;
+  const displays = showBadge ? 'block' : 'none';
+  ['dot-home-notice', 'dot-list-btn', 'dot-report-q1'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = displays;
+  });
+}
+
+function toggleExpand() {
+  expanded = !expanded;
+  renderStudentAnnos();
+}
+
+function navTo(viewId, fromNotice = false) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + viewId).classList.add('active');
+  
+  if(viewId === 'student-review' && !studentHasReadLatest) {
+    studentHasReadLatest = true;
+    updateStudentNotifications();
+    renderStudentAnnos();
+  }
+  if (viewId === 'student-review') {
+    if (fromNotice) studentReviewTab = 'annotation';
+    switchReviewTab(studentReviewTab);
+  }
+  if (viewId === 'student-answer-card') {
+    renderStudentReviewQuestion();
+  }
+}
+
+// Boot up
+renderStudentAnnos();
+bindReportQuestionEvents();
+renderStudentReviewQuestion();
+switchReviewTab('analysis');
+updateStudentNotifications();
+</script>
+</body>
+</html>

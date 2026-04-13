@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作业批注1.1 - 教师端原型</title>
+<style>
+  :root {
+    --primary: #60d195;
+    --primary-hover: #52c888;
+    --success: #1fb56c;
+    --danger: #ff4d4f;
+    --bg-main: #f3f5f9;
+    --bg-card: #ffffff;
+    --border: #e5eaf3;
+    --text-main: #1f2a44;
+    --text-sub: #63708a;
+    --highlight-bg: #ebfaf2;
+    --highlight-border: #bdebd0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { background: var(--bg-main); color: var(--text-main); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  
+  /* Topbar */
+  .sys-topbar { height: 60px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(96,209,149,0.2); }
+  .sys-topbar-left { display: flex; align-items: center; gap: 16px; font-size: 16px; }
+  .sys-topbar-left span.divider { color: rgba(255,255,255,0.5); }
+  .sys-title { font-size: 16px; font-weight: 600; letter-spacing: 1px; }
+  .sys-topbar-right { min-width: 180px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+  .topbar-check-label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #fff; cursor: pointer; }
+  .topbar-check-label input { accent-color: #fff; width: 16px; height: 16px; }
+  .topbar-btn { color: #fff; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; font-size: 15px; }
+  .topbar-btn:hover { color: var(--primary); }
+  .topbar-icon-btn { width: 34px; height: 34px; border: 1px solid rgba(255,255,255,0.32); border-radius: 10px; background: rgba(255,255,255,0.12); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+  .topbar-icon-btn:hover { background: rgba(255,255,255,0.2); }
+  
+  /* Buttons & Utilities */
+  .btn { padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); cursor: pointer; font-size: 15px; transition: all 0.2s; color: var(--text-main); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:hover { background: #f8f9fa; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+  .btn-danger { background: #fff0f0; color: var(--danger); border-color: #ffd6d6; }
+  
+  /* Layout */
+  .app-container { flex: 1; display: flex; overflow: hidden; position: relative; padding: 16px; gap: 16px;}
+  .panel { background: var(--bg-card); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); display: flex; flex-direction: column; overflow: hidden; }
+  .panel-left { flex: 4; display: flex; flex-direction: column; }
+  .panel-right { flex: 6; position: relative; display: flex; flex-direction: column; }
+  .panel-body { padding: 24px; overflow-y: auto; flex: 1; }
+  .panel-left .panel-body { min-height: 0; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+  
+  /* Left Panel Elements */
+  .question-scroll-area { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .q-type-tag { font-size: 14px; font-weight: 600; background: var(--highlight-bg); color: var(--primary); padding: 4px 12px; border-radius: 6px; }
+  .q-counter { color: var(--text-sub); font-size: 14px; }
+  .q-title { font-size: 16px; line-height: 1.8; margin-bottom: 20px; color: var(--text-main); }
+  .sub-question-switch { margin: 18px 0 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid #dce7f7; background: linear-gradient(180deg, #f9fbff 0%, #f4f8ff 100%); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sub-question-switch-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-sub); }
+  .sub-question-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(91,140,255,0.12); color: #4f7cff; font-weight: 600; }
+  .sub-question-switch-actions { display: flex; align-items: center; gap: 8px; }
+  .sub-question-switch-btn { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid #d7dfeb; background: #fff; color: var(--text-main); font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .sub-question-switch-btn:hover { border-color: #b8c8e6; background: #f6f9ff; }
+  .sub-question-switch-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f4f6f9; }
+  .sub-question-content { font-weight: 500; color: var(--text-main); }
+  .q-title-image-wrap { width: 100%; border-radius: 16px; overflow: hidden; border: 1px solid #e3e8ef; background: linear-gradient(180deg, #fafcff 0%, #f4f7fb 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9); }
+  .q-title-image-wrap img { display: block; width: 100%; height: auto; }
+  .long-image-page-switch { margin-bottom: 12px; display: flex; align-items: center; justify-content: flex-end; }
+  .long-image-page-select { position: relative; }
+  .long-image-page-current { height: 32px; min-width: 90px; padding: 0 12px; border-radius: 16px; border: 1px solid #d7dfeb; background: #fff; color: var(--text-main); font-size: 13px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .long-image-page-current:hover { border-color: #b8c8e6; background: #f6f9ff; }
+  .long-image-page-current .arrow { color: #8ea0b8; transition: transform 0.2s; }
+  .long-image-page-select.open .long-image-page-current .arrow { transform: rotate(180deg); }
+  .long-image-page-options { position: absolute; top: calc(100% + 6px); right: 0; min-width: 120px; padding: 6px; border: 1px solid #d7dfeb; border-radius: 10px; background: #fff; box-shadow: 0 10px 20px rgba(36,52,71,0.12); display: none; z-index: 2; }
+  .long-image-page-select.open .long-image-page-options { display: block; }
+  .long-image-page-option { width: 100%; height: 30px; border: none; border-radius: 8px; background: transparent; color: #4a5a71; font-size: 13px; cursor: pointer; text-align: left; padding: 0 8px; }
+  .long-image-page-option:hover { background: #f1f6ff; color: #3f6fce; }
+  .long-image-page-option.active { background: #edf3ff; color: #3f6fce; font-weight: 600; }
+  .class-correct-card { flex-shrink: 0; margin-bottom: 0; padding: 16px 18px; border-radius: 14px; background: linear-gradient(135deg, #f3fbf8 0%, #ffffff 100%); border: 1px solid #d9efe7; box-shadow: 0 8px 18px rgba(31,181,171,0.06); }
+  .analysis-top-card { position: sticky; top: 8px; z-index: 4; margin-bottom: 18px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.94); box-shadow: 0 6px 14px rgba(31,181,171,0.05); backdrop-filter: blur(10px); }
+  .analysis-top-card.expanded { position: relative; top: auto; z-index: 1; }
+  .class-correct-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .analysis-top-card .class-correct-head { align-items: center; margin-bottom: 6px; }
+  .class-correct-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+  .class-correct-value { font-size: 28px; font-weight: 700; color: var(--success); line-height: 1; }
+  .analysis-top-card .class-correct-title { font-size: 14px; }
+  .analysis-top-card .class-correct-value { font-size: 24px; }
+  .class-correct-meta { font-size: 13px; color: var(--text-sub); margin-bottom: 10px; }
+  .analysis-top-card .class-correct-meta { margin-bottom: 6px; font-size: 12px; }
+  .class-correct-bar { position: relative; height: 12px; border-radius: 999px; background: repeating-linear-gradient(135deg, #edf4f1 0, #edf4f1 10px, #e5efeb 10px, #e5efeb 20px); overflow: hidden; }
+  .analysis-top-card .class-correct-bar { height: 8px; }
+  .class-correct-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7ed7aa 0%, var(--success) 100%); box-shadow: inset 0 -1px 0 rgba(255,255,255,0.24); }
+  .class-correct-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: #7a8a83; }
+  .analysis-top-card .class-correct-foot { display: none; margin-top: 8px; font-size: 12px; }
+  .class-correct-card.expanded .class-correct-foot { display: flex; }
+  .class-correct-toggle { width: 100%; height: 36px; margin-top: 8px; border: 1px solid #cfe8de; border-radius: 10px; background: rgba(255,255,255,0.82); color: #3d6f61; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; cursor: pointer; }
+  .analysis-top-card .class-correct-toggle { height: 32px; margin-top: 8px; font-size: 13px; padding: 0 12px; }
+  .class-correct-toggle .arrow { transition: transform 0.2s; }
+  .class-correct-card.expanded .class-correct-toggle .arrow { transform: rotate(180deg); }
+  .ans-details { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #dceee7; }
+  .analysis-top-card .ans-details { margin-top: 10px; padding-top: 10px; }
+  .class-correct-card.expanded .ans-details { display: block; }
+  .ans-details-title { font-weight: 600; font-size: 14px; margin-bottom: 10px; color: var(--text-main); }
+  .analysis-top-card .ans-details-title { margin-bottom: 10px; font-size: 13px; }
+  .ans-details-layout { display: flex; align-items: stretch; gap: 12px; max-height: 212px; }
+  .ans-details-left { flex: 0 0 300px; min-width: 0; }
+  .ans-details-right { flex: 1; min-width: 0; }
+  
+  .opt-list { display: flex; flex-direction: column; gap: 10px; max-height: 212px; overflow-y: auto; padding-right: 4px; }
+  .opt-item { display: flex; align-items: center; cursor: pointer; transition: 0.2s; }
+  .opt-item:hover { transform: translateY(-1px); }
+  .opt-letter { width: 28px; height: 28px; border-radius: 50%; background: #f3f5f9; color: var(--text-sub); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex-shrink: 0; }
+  .opt-item.active .opt-letter { background: var(--primary); color: #fff; }
+  .opt-item.selected .opt-letter { box-shadow: 0 0 0 4px rgba(31,181,171,0.16); }
+  .opt-info { flex: 1; margin-left: 10px; max-width: 210px; }
+  .opt-text { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; gap: 8px; }
+  .opt-text-main { color: var(--text-main); font-weight: 500; }
+  .opt-text-sub { color: var(--text-sub); }
+  .opt-bar-bg { height: 6px; background: #e5eaf3; border-radius: 4px; overflow: hidden; }
+  .opt-bar-fill { height: 100%; background: var(--primary); border-radius: 4px; }
+  .score-band-list { display: flex; flex-direction: column; gap: 8px; max-height: 212px; overflow-y: auto; padding-right: 4px; }
+  .score-band-item { display: grid; grid-template-columns: 52px minmax(88px, 120px) 74px; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; transition: 0.2s; padding: 6px 8px; border-radius: 10px; }
+  .score-band-item:hover { transform: translateY(-1px); }
+  .score-band-label { font-size: 12px; color: #4b5565; white-space: nowrap; }
+  .score-band-bar { height: 8px; border-radius: 999px; background: #ececec; overflow: hidden; }
+  .score-band-bar-fill { height: 100%; border-radius: 999px; background: #60d195; }
+  .score-band-meta { font-size: 11px; color: #7b8494; text-align: right; white-space: nowrap; }
+  .score-band-item.active .score-band-meta { color: #4f5d71; }
+  .score-band-item.selected { background: rgba(96,209,149,0.12); box-shadow: inset 0 0 0 1px rgba(96,209,149,0.22); }
+  .score-band-item.selected .score-band-label,
+  .score-band-item.selected .score-band-meta { color: #2f6f59; }
+  .class-correct-student-panel { height: 100%; padding: 10px 12px; border-radius: 12px; background: #f7fbf9; border: 1px solid #dceee7; overflow: hidden; }
+  .class-correct-student-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .class-correct-student-title { font-size: 13px; font-weight: 600; color: var(--text-main); }
+  .class-correct-student-sub { font-size: 12px; color: var(--text-sub); }
+  .class-correct-student-empty-tip { padding: 16px 12px; border: 1px dashed #d6dee9; border-radius: 10px; background: #fff; color: var(--text-sub); font-size: 12px; text-align: center; }
+  #classCorrectStudentList { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; max-height: 176px; overflow-y: auto; }
+  .class-correct-student-name-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 6px 8px; border: 1px solid #dce7e3; border-radius: 8px; background: #fff; color: #355247; font-size: 12px; font-weight: 500; text-align: center; line-height: 1.3; }
+  @media (max-width: 1320px) {
+    .ans-details-layout { flex-direction: column; }
+    .ans-details-left,
+    .ans-details-right { flex: none; width: 100%; }
+    .opt-info { max-width: none; }
+    .score-band-item { grid-template-columns: 52px minmax(0, 1fr) 74px; }
+  }
+
+  .q-nav-buttons { display: flex; gap: 16px; justify-content: center; padding: 16px 24px 20px; border-top: 1px solid var(--border); background: #fff; flex-shrink: 0; }
+  .q-nav-buttons .btn { flex: 1; max-width: 160px; height: 44px; border-radius: 22px; font-weight: 500; }
+
+  /* Right Panel Tabs */
+  .tabs-container { display: flex; border-bottom: 1px solid var(--border); background: #fff; padding: 0 16px; }
+  .tab-item { padding: 16px 24px; cursor: pointer; font-weight: 500; color: var(--text-sub); border-bottom: 3px solid transparent; font-size: 16px; transition: 0.2s; }
+  .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-item:hover:not(.active) { color: var(--primary-hover); }
+  .mark-explain-btn.active { background: #fff0f0; color: var(--danger); border-color: #ffd6d6; }
+  .right-panel-section { height: 100%; }
+  .right-panel-section.hidden { display: none; }
+  .answer-analysis-panel { display: none; height: 100%; background: #fff; overflow-y: auto; }
+  .answer-analysis-panel.active { display: block; }
+  .answer-analysis-body { padding: 8px 4px 20px; color: #2f3a4a; }
+  .answer-analysis-title { font-size: 18px; font-weight: 700; color: #1f2d3d; margin-bottom: 12px; }
+  .answer-analysis-summary { display: flex; flex-wrap: wrap; gap: 18px 28px; margin-bottom: 26px; font-size: 14px; color: #5f6b7a; }
+  .answer-analysis-summary strong { color: #1f2d3d; font-weight: 600; }
+  .answer-analysis-block { margin-bottom: 22px; }
+  .answer-analysis-content { padding-top: 8px; clear: both; }
+  .answer-analysis-text { font-size: 14px; line-height: 1.9; color: #4d5a6a; }
+  .answer-analysis-step-title { font-size: 15px; font-weight: 600; color: #1f2d3d; margin: 16px 0 8px; }
+  .answer-analysis-bullet { margin: 8px 0 0 14px; }
+  .answer-analysis-equation { margin: 10px 0 10px 26px; font-size: 18px; line-height: 1.8; color: #3b4756; font-family: "Times New Roman", serif; }
+  
+  /* Annotations */
+  .teacher-anno-panel { display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+  .panel-right-anno-fab { position: absolute; right: 22px; bottom: 24px; z-index: 8; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
+  .panel-right-anno-fab.active .anno-fab-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .anno-fab-menu { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; opacity: 0; transform: translateY(8px) scale(0.96); transform-origin: bottom right; pointer-events: none; transition: 0.2s ease; }
+  .anno-fab-trigger { height: 48px; padding: 0 18px; border: none; border-radius: 24px; background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: #fff; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 24px rgba(31,181,171,0.28); cursor: pointer; pointer-events: auto; transition: 0.2s; }
+  .panel-right-anno-fab.active .anno-fab-trigger { box-shadow: 0 12px 28px rgba(31,181,171,0.34); }
+  .anno-fab-trigger:hover { transform: translateY(-1px); }
+  .anno-fab-icon { font-size: 18px; line-height: 1; }
+  .anno-action-btn { min-width: 120px; height: 42px; padding: 0 18px; border-radius: 21px; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.12); transition: 0.2s; }
+  .anno-action-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,0.14); }
+  .anno-action-btn.text { background: linear-gradient(135deg, #4a90e2, #357abd); }
+  .anno-action-btn.voice { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); }
+  .anno-action-btn.micro { background: linear-gradient(135deg, #854eca, #722ed1); }
+  .anno-fab-menu .anno-action-btn { min-width: 132px; height: 40px; font-size: 13px; padding: 0 16px; justify-content: flex-start; }
+  .anno-list { display: flex; flex-direction: column; gap: 16px; padding-bottom: 92px; min-height: 100%; }
+  .anno-item { border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #fff; position: relative; transition: 0.2s; }
+  .anno-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: #d1d9e6; }
+  .anno-tags { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; font-size: 14px; color: var(--text-sub); }
+  .anno-delete-btn { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #ffd7d2; background: #fff5f3; color: var(--danger); font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.2s; }
+  .anno-delete-btn:hover { background: #ffe9e5; border-color: #ffb8ad; }
+  .tag { padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+  .tag-voice { background: var(--highlight-bg); color: var(--primary); border: 1px solid var(--highlight-border); }
+  .tag-micro { background: #f9f0ff; color: #722ed1; border: 1px solid #d3adf7; }
+  .tag-text { background: #e6f7ff; color: #1890ff; border: 1px solid #91d5ff; }
+  
+  .player-box { display: flex; align-items: center; gap: 16px; background: #f4f6f9; padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #e9ecef; }
+  .play-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 2px 8px rgba(96,209,149,0.3); transition: 0.2s; }
+  .play-btn:hover { transform: scale(1.05); }
+  .progress-bar { flex: 1; height: 6px; background: #dce1e8; border-radius: 3px; position: relative; cursor: pointer; }
+  .progress-inner { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--primary); border-radius: 3px; }
+  
+  .video-player-box { width: 100%; max-width: 320px; height: 180px; background: #1f2a44; border-radius: 8px; margin-bottom: 16px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+  .video-player-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(31,181,171,0.05), rgba(0,0,0,0.2)); }
+  .video-play-btn { width: 50px; height: 50px; background: rgba(255,255,255,0.9); color: var(--primary); font-size: 20px; z-index: 2; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: 0.2s; padding-left: 4px; }
+  .video-play-btn:hover { transform: scale(1.1); background: #fff; }
+  .video-duration { position: absolute; bottom: 12px; right: 12px; background: rgba(0,0,0,0.6); color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-family: monospace; z-index: 2; }
+
+  .anno-stats { font-size: 14px; color: var(--text-sub); display: flex; gap: 24px; align-items: center; background: #f8f9fa; padding: 12px 20px; border-radius: 8px; }
+  .link { color: var(--primary); cursor: pointer; text-decoration: underline; font-weight: 500; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(4px); }
+  .modal-overlay.active { display: flex; }
+  .modal { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 600; }
+  .modal-close { cursor: pointer; color: var(--text-sub); font-size: 28px; line-height: 1; transition: 0.2s; }
+  .modal-close:hover { color: var(--danger); }
+  .modal-body { padding: 24px; max-height: 60vh; overflow-y: auto; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; background: #f8f9fa; }
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.36); display: none; align-items: flex-end; justify-content: center; z-index: 130; padding: 0 16px; }
+  .drawer-overlay.active { display: flex; }
+  .bottom-drawer { width: 100%; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 32px rgba(15,23,42,0.16); padding: 20px 24px 24px; transform: translateY(100%); transition: transform 0.24s ease; }
+  .drawer-overlay.active .bottom-drawer { transform: translateY(0); }
+  .bottom-drawer-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .bottom-drawer-title { font-size: 18px; font-weight: 600; color: var(--text-main); }
+  .bottom-drawer-sub { font-size: 14px; color: var(--text-sub); margin-top: 4px; }
+  .bottom-drawer-close { width: 32px; height: 32px; border: none; background: #f4f6f9; border-radius: 50%; color: var(--text-sub); font-size: 20px; cursor: pointer; }
+  .option-student-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; max-height: min(48vh, 420px); overflow-y: auto; }
+  .option-student-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: #f8f9fa; }
+  .option-student-avatar { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: var(--highlight-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+  .option-student-info { min-width: 0; flex: 1; }
+  .option-student-name { font-size: 14px; color: var(--text-main); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .option-student-meta { font-size: 12px; color: var(--text-sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .option-student-empty { display: flex; align-items: center; justify-content: center; height: 160px; border: 1px dashed #d6dee9; border-radius: 12px; background: #fbfcfe; color: var(--text-sub); font-size: 14px; }
+  .visual-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.56); display: none; align-items: center; justify-content: center; z-index: 120; backdrop-filter: blur(6px); padding: 24px; }
+  .visual-overlay.active { display: flex; }
+  .visual-stage { position: relative; width: min(1280px, calc(100vw - 48px)); max-height: calc(100vh - 48px); border-radius: 20px; overflow: hidden; box-shadow: 0 18px 48px rgba(0,0,0,0.28); background: #000; }
+  .visual-stage img { width: 100%; height: auto; display: block; }
+  .visual-close { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border: none; border-radius: 50%; background: rgba(15,23,42,0.56); color: #fff; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .visual-hotspot { position: absolute; background: transparent; border: none; cursor: pointer; }
+  .recording-finish-hotspot { right: 5.3%; bottom: 5.2%; width: 18.5%; height: 8%; border-radius: 18px; }
+  .answer-card-page { position: fixed; inset: 0; background: #efefef; display: none; flex-direction: column; z-index: 210; }
+  .answer-card-page.active { display: flex; }
+  .answer-card-topbar { height: 56px; background: var(--primary); color: #fff; display: grid; grid-template-columns: 140px 1fr 180px; align-items: center; padding: 0 18px; box-shadow: 0 2px 8px rgba(96,209,149,0.18); }
+  .answer-card-back { border: none; background: transparent; color: #fff; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; justify-self: start; }
+  .answer-card-title { justify-self: center; font-size: 16px; font-weight: 600; letter-spacing: 0.5px; }
+  .answer-card-topbar-right { justify-self: end; display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,0.96); }
+  .answer-card-switch { position: relative; width: 42px; height: 24px; }
+  .answer-card-switch input { opacity: 0; width: 0; height: 0; }
+  .answer-card-switch-slider { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,0.78); transition: 0.2s; }
+  .answer-card-switch-slider::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,0.2); transition: 0.2s; }
+  .answer-card-switch input:checked + .answer-card-switch-slider { background: rgba(255,255,255,0.38); }
+  .answer-card-switch input:checked + .answer-card-switch-slider::after { transform: translateX(18px); background: var(--primary); }
+  .answer-card-body { flex: 1; overflow-y: auto; background: #efefef; }
+  .answer-card-summary { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #888; }
+  .answer-card-score-ring { width: 164px; height: 164px; border-radius: 50%; border: 4px solid #e1e1e1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f3f3f3; }
+  .answer-card-score-value { font-size: 54px; line-height: 1; color: #64c89d; font-weight: 500; }
+  .answer-card-score-unit { font-size: 16px; color: #777; margin-left: 2px; }
+  .answer-card-score-label { margin-top: 12px; font-size: 18px; color: #818181; }
+  .answer-card-time { margin-top: 34px; font-size: 14px; color: #8d8d8d; }
+  .answer-card-time strong { color: #64c89d; font-size: 18px; font-weight: 500; }
+  .answer-card-legend { display: flex; align-items: center; gap: 14px; padding: 0 24px 14px; color: #8c8c8c; font-size: 14px; flex-wrap: wrap; }
+  .answer-card-legend-title { color: #666; font-size: 16px; font-weight: 500; margin-right: 2px; }
+  .answer-card-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .answer-card-legend-dot { width: 12px; height: 12px; border-radius: 2px; }
+  .answer-card-section-title { height: 40px; display: flex; align-items: center; padding: 0 18px; background: #dddddd; color: #666; font-size: 16px; }
+  .answer-card-question-list { background: #efefef; padding: 22px 0 120px; }
+  .answer-card-question-row { display: flex; align-items: center; gap: 14px; padding: 0 32px; min-height: 52px; color: #7a7a7a; font-size: 18px; }
+  .answer-card-question-number { width: 18px; text-align: right; }
+  .answer-card-question-pill { width: 40px; height: 40px; border-radius: 50%; background: #e3e3e3; color: #555; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+  .micro-resource-modal { width: 594px; max-width: calc(100vw - 48px); min-height: 464px; }
+  .micro-resource-modal .modal-header { height: 38px; padding: 0 14px; border-bottom: none; background: var(--primary); color: #fff; font-size: 16px; }
+  .micro-resource-modal .modal-close { color: rgba(255,255,255,0.92); font-size: 30px; }
+  .micro-resource-modal .modal-close:hover { color: #fff; }
+  .micro-resource-body { padding: 14px 18px 20px; background: #fff; max-height: none; overflow: hidden; }
+  .micro-resource-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .micro-resource-tabs { display: flex; justify-content: center; flex: 1; }
+  .micro-resource-tab { min-width: 88px; height: 32px; border: 1px solid var(--primary); background: #fff; color: var(--primary); cursor: pointer; font-size: 14px; }
+  .micro-resource-tab:first-child { border-radius: 6px 0 0 6px; }
+  .micro-resource-tab:last-child { border-radius: 0 6px 6px 0; }
+  .micro-resource-tab.active { background: var(--primary); color: #fff; }
+  .micro-record-btn { width: 88px; height: 32px; border: none; border-radius: 6px; background: var(--primary); color: #fff; font-size: 14px; cursor: pointer; }
+  .micro-search-row { display: flex; align-items: center; height: 32px; margin-bottom: 8px; }
+  .micro-search-input { flex: 1; height: 100%; border: 1px solid #d6e8e0; background: #f6fbf9; padding: 0 16px; font-size: 14px; color: #666; outline: none; border-right: none; border-radius: 8px 0 0 8px; }
+  .micro-search-action { width: 36px; height: 32px; border: none; background: var(--primary); color: #fff; font-size: 18px; cursor: pointer; border-radius: 0 8px 8px 0; }
+  .micro-resource-list { min-height: 220px; border: 1px solid #edf3ef; border-radius: 10px; overflow: hidden; }
+  .micro-resource-item { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #ececec; cursor: pointer; transition: 0.2s; }
+  .micro-resource-item:last-child { border-bottom: none; }
+  .micro-resource-item.active { background: #f4fbf8; }
+  .micro-resource-item-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .micro-resource-check { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #c8d7e6; color: transparent; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .micro-resource-check.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .micro-resource-name { font-size: 14px; color: #304156; font-weight: 500; }
+  .micro-resource-meta { margin-top: 4px; font-size: 12px; color: #7c8ba1; }
+  .micro-resource-desc-wrap { margin-top: 14px; }
+  .micro-resource-desc-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #304156; font-weight: 500; }
+  .micro-resource-desc-tip { font-size: 12px; color: #7c8ba1; font-weight: 400; }
+  .micro-resource-desc-input { width: 100%; min-height: 84px; border: 1px solid #d6e8e0; border-radius: 10px; background: #f6fbf9; padding: 12px 14px; font-size: 14px; line-height: 1.7; color: #304156; resize: none; outline: none; }
+  .micro-resource-desc-input:disabled { background: #f3f5f7; color: #9aa8b5; cursor: not-allowed; }
+  .micro-resource-submit-wrap { margin-top: 14px; display: flex; justify-content: flex-end; }
+  .micro-resource-submit { min-width: 88px; height: 32px; border: none; border-radius: 6px; background: var(--primary); color: #fff; font-size: 14px; cursor: pointer; }
+  .micro-resource-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+  .micro-record-page { position: fixed; inset: 0; background: #eef2f6; display: none; flex-direction: column; z-index: 140; }
+  .micro-record-page.active { display: flex; }
+  .micro-record-topbar { min-height: 72px; background: #fff; border-bottom: 1px solid #e6ebf2; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; box-shadow: 0 1px 0 rgba(15,23,42,0.02); gap: 16px; flex-wrap: wrap; }
+  .micro-record-topbar-left { display: flex; align-items: center; gap: 12px; }
+  .micro-record-back { width: 88px; height: 36px; border: 1px solid #dbe3ee; border-radius: 10px; background: #fff; color: #304156; font-size: 14px; cursor: pointer; }
+  .micro-record-title { font-size: 18px; font-weight: 600; color: #1f2d3d; letter-spacing: 0.2px; }
+  .micro-record-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+  .micro-record-status-pill { height: 38px; padding: 0 16px; border-radius: 19px; background: #fff5f3; color: #ef6b4a; font-size: 14px; display: flex; align-items: center; gap: 8px; border: 1px solid #ffd8cc; }
+  .micro-record-status-pill.idle { background: #f5f7fb; color: #7c8ba1; border-color: #dfe7f2; }
+  .micro-record-status-pill.paused { background: #fff8ea; color: #d48806; border-color: #ffe1a8; }
+  .micro-record-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5a36; box-shadow: 0 0 0 5px rgba(255,90,54,0.14); }
+  .micro-record-status-pill.idle .micro-record-dot { background: #b8c4d3; box-shadow: 0 0 0 5px rgba(184,196,211,0.18); }
+  .micro-record-status-pill.paused .micro-record-dot { background: #f0b429; box-shadow: 0 0 0 5px rgba(240,180,41,0.18); }
+  .micro-record-layout { flex: 1; display: flex; gap: 18px; padding: 18px 20px 20px; min-height: 0; }
+  .micro-record-main { flex: 1; display: flex; min-width: 0; min-height: 0; }
+  .micro-record-toolbar { width: 112px; flex-shrink: 0; background: #fff; border-radius: 18px; border: 1px solid #e4eaf3; display: flex; flex-direction: column; align-items: stretch; padding: 12px 10px; box-shadow: 0 8px 24px rgba(24,39,75,0.04); gap: 10px; overflow-y: auto; }
+  .micro-record-toolbar-meta { font-size: 13px; color: #7c8ba1; text-align: center; line-height: 1.4; padding: 9px 8px; border-radius: 12px; background: #f6f8fb; border: 1px solid #edf1f6; white-space: nowrap; }
+  .micro-record-tools { display: flex; flex-direction: column; gap: 8px; }
+  .micro-record-tool { min-height: 58px; padding: 10px 6px; border: 1px solid #dbe3ee; border-radius: 14px; background: #fff; color: #526174; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: 0.2s; }
+  .micro-record-tool:hover { border-color: #bfd4f6; background: #f8fbff; }
+  .micro-record-tool.active { background: #eef7ff; border-color: #bdd8ff; color: #3b7cff; }
+  .micro-record-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
+  .micro-record-icon svg { width: 18px; height: 18px; display: block; }
+  .micro-record-tool-label { line-height: 1.25; text-align: center; }
+  .micro-record-color-group { padding: 10px 8px 12px; border: 1px solid #e7edf6; border-radius: 14px; background: #f8fbff; }
+  .micro-record-color-title { font-size: 12px; color: #7c8ba1; margin-bottom: 10px; text-align: center; }
+  .micro-record-colors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .micro-record-color { width: 100%; aspect-ratio: 1; border-radius: 10px; border: 2px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(15,23,42,0.08); }
+  .micro-record-color.active { border-color: #243447; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.8); }
+  .micro-record-canvas { flex: 1; background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%); border: 1px solid #e4eaf3; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; box-shadow: 0 12px 28px rgba(24,39,75,0.05); min-height: 0; overflow: auto; position: relative; }
+  .micro-record-canvas::after { content: ''; position: absolute; inset: 18px; border: 1px dashed #d8e2ef; border-radius: 14px; pointer-events: none; }
+  .micro-record-question-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; position: relative; z-index: 1; }
+  .micro-record-question-type { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 14px; background: #eef7ff; color: #4a86e8; font-size: 13px; }
+  .micro-record-question-progress { font-size: 14px; color: #7c8ba1; }
+  .micro-record-material-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 18px; border-radius: 16px; border: 1px solid #e7edf6; background: linear-gradient(135deg, rgba(96,209,149,0.08), rgba(91,140,255,0.08)); margin-bottom: 18px; position: relative; z-index: 1; }
+  .micro-record-material-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .micro-record-material-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .micro-record-material-tag { height: 24px; padding: 0 10px; border-radius: 12px; background: #fff; border: 1px solid #d7e4ef; color: #526174; font-size: 12px; display: inline-flex; align-items: center; }
+  .micro-record-material-name { font-size: 16px; font-weight: 600; color: #243447; }
+  .micro-record-material-desc { font-size: 13px; line-height: 1.7; color: #5f6f82; }
+  .micro-record-material-thumb { min-width: 82px; height: 82px; border-radius: 14px; background: #fff; border: 1px solid #dbe6f1; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .micro-record-question-content { font-size: 18px; line-height: 2; color: #243447; white-space: pre-line; position: relative; z-index: 1; }
+  .micro-record-question-sub { display: inline-block; font-weight: 600; margin-right: 8px; }
+  .micro-record-timer { font-size: 24px; font-weight: 600; font-family: monospace; color: #243447; min-width: 88px; text-align: center; }
+  .micro-record-action-group { display: flex; align-items: center; gap: 12px; }
+  .micro-record-action { min-width: 110px; height: 42px; border: none; border-radius: 21px; font-size: 14px; cursor: pointer; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .micro-record-action.secondary { background: #eef2f7; color: #526174; }
+  .micro-record-action.primary { background: #5b8cff; color: #fff; min-width: 136px; }
+  .micro-record-action.danger { background: #f58c68; color: #fff; min-width: 136px; }
+  .micro-record-action:disabled { opacity: 0.45; cursor: not-allowed; }
+  .micro-material-modal .modal-header { height: 42px; padding: 0 16px; background: #5b8cff; color: #fff; border-bottom: none; font-size: 16px; }
+  .micro-material-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .micro-material-tab { height: 34px; padding: 0 16px; border-radius: 17px; border: 1px solid #d8e2ef; background: #fff; color: #5f6f82; cursor: pointer; font-size: 13px; }
+  .micro-material-tab.active { background: rgba(91,140,255,0.1); color: #3b7cff; border-color: #bdd8ff; }
+  .micro-material-list { display: flex; flex-direction: column; gap: 12px; }
+  .micro-material-item { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid #e4eaf3; border-radius: 14px; cursor: pointer; transition: 0.2s; }
+  .micro-material-item.active { border-color: #bdd8ff; background: #f6fbff; box-shadow: 0 0 0 1px rgba(91,140,255,0.08) inset; }
+  .micro-material-thumb { width: 58px; height: 58px; border-radius: 14px; background: #f4f7fb; border: 1px solid #dbe3ee; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .micro-material-info { min-width: 0; flex: 1; }
+  .micro-material-name { font-size: 15px; font-weight: 600; color: #243447; margin-bottom: 6px; }
+  .micro-material-meta { font-size: 12px; color: #7c8ba1; margin-bottom: 6px; }
+  .micro-material-desc { font-size: 13px; color: #5f6f82; line-height: 1.6; }
+  
+  /* Filter Pills (Stats) */
+  .filter-pills { display: flex; gap: 12px; margin-bottom: 24px; }
+  .pill { padding: 8px 20px; border-radius: 20px; background: #f4f6f9; cursor: pointer; font-size: 14px; border: 1px solid transparent; color: var(--text-sub); transition: 0.2s; }
+  .pill.active { background: var(--highlight-bg); color: var(--primary); border-color: var(--highlight-border); font-weight: 500; }
+  .stats-tip-row { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 14px; position: relative; }
+  .stats-tip-icon { width: 28px; height: 28px; border: 1px solid #d8e1ec; border-radius: 50%; background: #f7f9fc; color: #6c7a89; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+  .stats-tip-icon:hover { color: var(--primary); border-color: #bfe8dc; background: #f3fbf8; }
+  .stats-tip-popover { position: absolute; top: 36px; right: 0; width: 300px; padding: 12px 14px; border-radius: 12px; background: #1f2d3d; color: #fff; font-size: 13px; line-height: 1.7; box-shadow: 0 10px 24px rgba(31,45,61,0.18); display: none; z-index: 2; }
+  .stats-tip-popover.active { display: block; }
+  .student-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .student-item { display: flex; justify-content: space-between; padding: 14px 20px; background: #f8f9fa; border-radius: 8px; font-size: 15px; align-items: center; border: 1px solid var(--border); }
+  .s-tag { font-size: 13px; padding: 4px 10px; border-radius: 4px; }
+  .s-tag.read { background: #e9f9f1; color: var(--success); border: 1px solid #b7ebd1; }
+  .s-tag.unread { background: #fff0f0; color: var(--danger); border: 1px solid #ffd6d6; }
+  
+  /* Radio Group (Push) */
+  .radio-group { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+  .radio-label { display: flex; align-items: flex-start; gap: 16px; cursor: pointer; font-size: 16px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; transition: 0.2s; background: #fff; }
+  .radio-label:hover { border-color: var(--primary); background: var(--highlight-bg); }
+  .radio-label input { accent-color: var(--primary); width: 20px; height: 20px; cursor: pointer; margin-top: 2px; }
+
+  /* Recording Modal */
+  .record-wave { display: flex; gap: 6px; align-items: center; justify-content: center; height: 60px; margin: 30px 0; }
+  .wave-bar { width: 8px; background: var(--primary); border-radius: 4px; animation: wave 1s ease-in-out infinite; }
+  .record-wave.idle .wave-bar { animation-play-state: paused; height: 16px; opacity: 0.35; }
+  .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+  .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+  .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+  @keyframes wave {
+    0%, 100% { height: 16px; }
+    50% { height: 48px; }
+  }
+  .record-time { text-align: center; font-size: 32px; font-weight: 600; font-family: monospace; color: var(--text-main); margin-bottom: 8px; }
+  .record-limit { text-align: center; font-size: 14px; color: var(--text-sub); }
+
+  /* Toast Notification */
+  .toast-container { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+  .toast { background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); padding: 12px 24px; display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--text-main); animation: toast-slide-down 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); border-left: 4px solid var(--success); }
+  .toast-icon { width: 20px; height: 20px; background: var(--success); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+  .toast.fade-out { animation: toast-fade-out 0.3s ease-in forwards; }
+  @keyframes toast-slide-down {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes toast-fade-out {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-10px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sys-topbar">
+  <div class="sys-topbar-left">
+    <button class="topbar-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M15 18l-6-6 6-6"/></svg>
+      返回
+    </button>
+    <button class="topbar-btn">关闭</button>
+    <span class="divider">|</span>
+  </div>    
+  <span class="sys-title">八年级1.1—次函数</span>
+  <div class="sys-topbar-right">
+    <label class="topbar-check-label">
+      <input type="checkbox">
+      <span>仅看老师标记</span>
+    </label>
+    <button class="topbar-icon-btn" onclick="openAnswerCardPage()" aria-label="打开答题卡">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="3.5" width="16" height="17" rx="2.5"></rect>
+        <path d="M8 8h8"></path>
+        <path d="M8 12h8"></path>
+        <path d="M8 16h5"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app-container">
+  <!-- Left Panel: Question Info (Replicated from OCR) -->
+  <div class="panel panel-left">
+    <div class="panel-body">
+      <div class="question-scroll-area">
+        <div class="q-header">
+          <span class="q-type-tag">解答题</span>
+          <span class="q-counter" id="questionCounter">1/2题</span>
+        </div>
+        
+        <div class="q-title" id="questionTitle">
+          在平面直角坐标系中，已知直线l:y=2x+b与 x轴交于点 A，与y轴交于点B。点C（1.3）在直线l上方。过点C作 CD⊥x轴于点D，连接 BC。<br><br>
+          <span style="font-weight: 600;">第1小题</span> <span style="color: var(--text-sub); font-size: 14px; margin-left: 8px;">1/3</span><br>
+          （1）若b=-1，求点A、点B的坐标，并计算线段AB的长度。
+        </div>
+      </div>
+
+    </div>
+    <div class="q-nav-buttons">
+      <button class="btn" id="prevQuestionBtn" onclick="switchQuestion(-1)" disabled>上一题</button>
+      <button class="btn btn-primary" id="nextQuestionBtn" onclick="switchQuestion(1)">下一题</button>
+    </div>
+  </div>
+  
+  <!-- Right Panel: Annotations -->
+  <div class="panel panel-right">
+    <div class="tabs-container">
+      <div class="tab-item active" id="answerAnalysisTab" onclick="switchRightTab('analysis')">答案解析</div>
+      <div class="tab-item" id="teacherAnnoTab" onclick="switchRightTab('annotation')">批注</div>
+      <div style="flex:1"></div>
+      <div style="display:flex; align-items:center; gap:12px; margin-right:16px;">
+        <button class="btn mark-explain-btn" id="markExplainBtn" style="padding:6px 12px; font-size:14px;" onclick="toggleMarkExplain()">标记讲解</button>
+      </div>
+    </div>
+    
+    <div class="panel-body" id="rightPanelBody" style="background: #ffffff;">
+      <div class="right-panel-section teacher-anno-panel hidden" id="teacherAnnoPanel">
+        <div class="anno-list" id="teacher-anno-list">
+          <!-- JS Rendered -->
+        </div>
+      </div>
+      <div class="answer-analysis-panel active" id="answerAnalysisPanel">
+        <div class="answer-analysis-body">
+          <div class="class-correct-card analysis-top-card" id="classCorrectCard">
+            <div class="class-correct-head">
+              <span class="class-correct-title">班级正确率</span>
+              <span class="class-correct-value" id="classCorrectValue">100%</span>
+            </div>
+            <div class="class-correct-meta" id="classCorrectMeta">本题共 22 人作答，22 人答对</div>
+            <div class="class-correct-bar">
+              <div class="class-correct-bar-fill" id="classCorrectBarFill" style="width: 100%;"></div>
+            </div>
+            <div class="class-correct-foot" id="classCorrectFoot">
+              <span id="classCorrectCount">正确人数 22 人</span>
+              <span id="classWrongCount">错误人数 0 人</span>
+            </div>
+            <button class="class-correct-toggle" id="classCorrectToggle" onclick="toggleClassCorrectDetails()">
+              <span>查看答题详情</span>
+              <span class="arrow">⌄</span>
+            </button>
+            <div class="ans-details">
+              <div class="ans-details-title" id="ansDetailsTitle">答题详情</div>
+              <div class="ans-details-layout">
+                <div class="ans-details-left">
+                  <div class="opt-list" id="optionList"></div>
+                </div>
+                <div class="ans-details-right">
+                  <div class="class-correct-student-panel" id="classCorrectStudentPanel">
+                    <div class="class-correct-student-head">
+                      <div class="class-correct-student-title" id="classCorrectStudentTitle">学生名单</div>
+                      <div class="class-correct-student-sub" id="classCorrectStudentSub">共0人</div>
+                    </div>
+                    <div class="option-student-list" id="classCorrectStudentList"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="answer-analysis-content">
+            <div class="answer-analysis-block">
+              <div class="answer-analysis-title">答案：</div>
+              <div class="answer-analysis-summary">
+                <span>点 A 坐标：<strong>（1/2，0）</strong></span>
+                <span>点 B 坐标：<strong>（0，-1）</strong></span>
+                <span>线段 AB 长度：<strong>√5 / 2</strong></span>
+              </div>
+            </div>
+            <div class="answer-analysis-block">
+              <div class="answer-analysis-title">解析：</div>
+              <div class="answer-analysis-text">已知直线 l：y = 2x + b。当 b = -1 时，直线方程为 y = 2x - 1。</div>
+              <div class="answer-analysis-step-title">步骤 1：求点 A、B 的坐标</div>
+              <div class="answer-analysis-text answer-analysis-bullet">• 点 A：直线与 x 轴交点，此时 y = 0</div>
+              <div class="answer-analysis-equation">
+                <div>0 = 2x - 1</div>
+                <div>2x = 1</div>
+                <div>x = 1/2</div>
+              </div>
+              <div class="answer-analysis-text">所以 A（1/2，0）。</div>
+              <div class="answer-analysis-text answer-analysis-bullet">• 点 B：直线与 y 轴交点，此时 x = 0</div>
+              <div class="answer-analysis-equation">
+                <div>y = 2 × 0 - 1 = -1</div>
+              </div>
+              <div class="answer-analysis-text">所以 B（0，-1）。</div>
+              <div class="answer-analysis-step-title">步骤 2：求线段 AB 的长度</div>
+              <div class="answer-analysis-equation">
+                <div>AB = √[(1/2 - 0)² + (0 - (-1))²]</div>
+                <div>AB = √(1/4 + 1)</div>
+                <div>AB = √5 / 2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-right-anno-fab" id="teacherAnnoFab">
+      <div class="anno-fab-menu" id="teacherAnnoFabMenu">
+        <button class="anno-action-btn text" onclick="triggerFabAction('text')">
+          <span style="font-size:18px;">📝</span>
+          <span>图文批注</span>
+        </button>
+        <button class="anno-action-btn voice" onclick="triggerFabAction('voice')">
+          <span style="font-size:18px;">🎤</span>
+          <span>语音批注</span>
+        </button>
+        <button class="anno-action-btn micro" onclick="triggerFabAction('micro')">
+          <span style="font-size:18px;">📹</span>
+          <span>微课批注</span>
+        </button>
+      </div>
+      <button class="anno-fab-trigger" id="teacherAnnoFabTrigger" onclick="toggleTeacherAnnoFab()">
+        <span class="anno-fab-icon">＋</span>
+        <span>发起批注</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Recording Modal -->
+<div class="modal-overlay" id="recordingModal">
+  <div class="modal" style="width: 400px;">
+    <div class="modal-header">
+      <span id="recordingModalTitle">语音批注</span>
+      <span class="modal-close" onclick="cancelRecording()">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="record-time" id="recordTimer">00:00</div>
+      <div class="record-limit" id="recordLimitText">点击开始录制后开始计时，最长允许录制 05:00</div>
+      <div class="record-wave idle" id="recordWave">
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content: center; gap: 24px;">
+      <button class="btn" style="width: 120px;" onclick="cancelRecording()">取消录制</button>
+      <button class="btn" style="width: 120px; display: none;" id="recordPauseBtn" onclick="toggleVoiceRecordingPause()">暂停录制</button>
+      <button class="btn btn-primary" style="width: 120px;" id="recordPrimaryBtn" onclick="handleVoiceRecordPrimaryAction()">开始录制</button>
+    </div>
+  </div>
+</div>
+
+<!-- Push Modal -->
+<div class="modal-overlay" id="pushModal">
+  <div class="modal" style="width: 520px;">
+    <div class="modal-header">
+      <span>推送批注</span>
+      <span class="modal-close" onclick="closePushModal()">×</span>
+    </div>
+    <div class="modal-body">
+      <div style="font-size: 16px; font-weight: 500; color: var(--text-main);">请选择要推送的学生对象：</div>
+      <div class="radio-group">
+        <label class="radio-label">
+          <input type="radio" name="pushScope" value="答错学生" checked>
+          <div>
+            <div style="font-weight:500;">答错学生 <span style="color: var(--danger);">(22人)</span> <span style="background: var(--highlight-bg); color: var(--primary); font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; font-weight:normal;">推荐</span></div>
+            <div style="font-size: 14px; color: var(--text-sub); margin-top: 8px;">针对本题作答错误的同学进行精准推送</div>
+          </div>
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="pushScope" value="全部学生">
+          <div>
+            <div style="font-weight:500;">全部学生 <span style="color: var(--text-sub);">(40人)</span></div>
+            <div style="font-size: 14px; color: var(--text-sub); margin-top: 8px;">全班同学均可收到此批注</div>
+          </div>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closePushModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmPush()">确定推送</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Modal -->
+<div class="modal-overlay" id="statsModal">
+  <div class="modal" style="width: 560px;">
+    <div class="modal-header">
+      <span>批注查看详情</span>
+      <span class="modal-close" onclick="closeStatsModal()">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="stats-tip-row">
+        <button class="stats-tip-icon" type="button" onclick="toggleStatsTip(event)">?</button>
+        <div class="stats-tip-popover" id="statsTipPopover">图文/语音批注：点开即已读<br>微课批注：播放进度完成80%视为已读</div>
+      </div>
+      <div class="filter-pills">
+        <div class="pill active" onclick="switchFilter('read')">已读 (1)</div>
+        <div class="pill" onclick="switchFilter('unread')">未读 (39)</div>
+      </div>
+      <div class="student-list" id="studentList">
+        <!-- JS Rendered -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="optionStudentDrawer" onclick="closeOptionStudentDrawer()">
+  <div class="bottom-drawer" onclick="event.stopPropagation()">
+    <div class="bottom-drawer-header">
+      <div>
+        <div class="bottom-drawer-title" id="optionStudentDrawerTitle">选项学生名单</div>
+        <div class="bottom-drawer-sub" id="optionStudentDrawerSub">共0人</div>
+      </div>
+      <button class="bottom-drawer-close" type="button" onclick="closeOptionStudentDrawer()">×</button>
+    </div>
+    <div class="option-student-list" id="optionStudentDrawerList"></div>
+  </div>
+</div>
+
+<!-- Text Anno Modal -->
+<div class="modal-overlay" id="textAnnoModal">
+  <div class="modal" style="width: 520px;">
+    <div class="modal-header">
+      <span>添加图文批注</span>
+      <span class="modal-close" onclick="closeTextAnnoModal()">×</span>
+    </div>
+    <div class="modal-body">
+      <textarea id="textAnnoInput" placeholder="请输入批注内容（不超过200字）" maxlength="200" style="width:100%; height:100px; padding:12px; border:1px solid var(--border); border-radius:8px; resize:none; font-size:14px; margin-bottom:8px;"></textarea>
+      <div style="text-align:right; font-size:12px; color:var(--text-sub); margin-bottom:16px;">
+        <span id="textAnnoCount">0</span>/200
+      </div>
+      
+      <div style="font-size:14px; margin-bottom:8px; color:var(--text-main);">上传图片（最多10张，仅支持 png/jpg）</div>
+      <div class="upload-container" style="display:flex; flex-wrap:wrap; gap:12px;">
+        <div id="imagePreviewContainer" style="display:flex; flex-wrap:wrap; gap:12px;"></div>
+        <div id="uploadBtn" style="width:80px; height:80px; border:1px dashed var(--border); border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:24px; color:var(--text-sub); background:#f8f9fa;" onclick="document.getElementById('fileInput').click()">
+          +
+        </div>
+        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" multiple style="display:none" onchange="handleImageUpload(event)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeTextAnnoModal()">取消</button>
+      <button class="btn btn-primary" onclick="finishTextAnno()">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="microResourceModal">
+  <div class="modal micro-resource-modal">
+    <div class="modal-header">
+      <span>微课资源</span>
+      <span class="modal-close" onclick="closeMicroResourceModal()">×</span>
+    </div>
+    <div class="modal-body micro-resource-body">
+      <div class="micro-resource-toolbar">
+        <div style="width:88px;"></div>
+        <div class="micro-resource-tabs" id="microResourceTabs"></div>
+        <button class="micro-record-btn" onclick="startMicroRecordingFlow()">录制微课</button>
+      </div>
+      <div class="micro-search-row">
+        <input class="micro-search-input" id="microResourceSearch" type="text" placeholder="请输入标题关键字" oninput="renderMicroResourceList()">
+        <button class="micro-search-action" type="button">⌕</button>
+      </div>
+      <div class="micro-resource-list" id="microResourceList"></div>
+      <div class="micro-resource-desc-wrap">
+        <div class="micro-resource-desc-label">
+          <span>资源描述</span>
+          <span class="micro-resource-desc-tip">支持编辑后随资源一起使用</span>
+        </div>
+        <textarea class="micro-resource-desc-input" id="microResourceDesc" placeholder="请输入本次微课资源描述（非必填）" oninput="handleMicroResourceDescInput()"></textarea>
+      </div>
+      <div class="micro-resource-submit-wrap">
+        <button class="micro-resource-submit" id="microResourceAddBtn" onclick="submitMicroResourceSelection()" disabled>添加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="micro-record-page" id="microRecordPage">
+  <div class="micro-record-topbar">
+    <div class="micro-record-topbar-left">
+      <button class="micro-record-back" onclick="closeMicroRecordingPage()">‹ 返回</button>
+      <div class="micro-record-title">录制微课</div>
+    </div>
+    <div class="micro-record-status">
+      <div class="micro-record-toolbar-meta">题目讲解页 1/6</div>
+      <div class="micro-record-status-pill idle" id="microRecordStatusPill">
+        <span class="micro-record-dot"></span>
+        <span id="microRecordStatusText">未开始</span>
+      </div>
+      <div class="micro-record-timer" id="microRecordTimer">00:00</div>
+      <div class="micro-record-action-group">
+        <button class="micro-record-action primary" id="microRecordToggleBtn" onclick="toggleMicroRecording()">
+          <span class="micro-record-icon" id="microRecordToggleIcon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg></span>
+          <span id="microRecordToggleText">开始录制</span>
+        </button>
+        <button class="micro-record-action danger" id="microRecordFinishBtn" onclick="finishMicroRecordingFlow()" disabled>
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></span>
+          <span>完成录制</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="micro-record-layout">
+    <div class="micro-record-toolbar">
+      <div class="micro-record-tools">
+        <button class="micro-record-tool" data-tool="select" onclick="selectMicroRecordTool('select')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h10v10"/><path d="M6 8v10h10"/><path d="M4 4l5 5"/></svg></span>
+          <span class="micro-record-tool-label">选择</span>
+        </button>
+        <button class="micro-record-tool" data-tool="square" onclick="selectMicroRecordTool('square')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg></span>
+          <span class="micro-record-tool-label">正方形</span>
+        </button>
+        <button class="micro-record-tool" data-tool="circle" onclick="selectMicroRecordTool('circle')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="6.5"/></svg></span>
+          <span class="micro-record-tool-label">圆形</span>
+        </button>
+        <button class="micro-record-tool" data-tool="line" onclick="selectMicroRecordTool('line')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18L18 6"/></svg></span>
+          <span class="micro-record-tool-label">线段</span>
+        </button>
+        <button class="micro-record-tool active" data-tool="pencil" onclick="selectMicroRecordTool('pencil')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.5-1 9.7-9.7a1.8 1.8 0 0 0 0-2.6l-.9-.9a1.8 1.8 0 0 0-2.6 0L5 15.5 4 20z"/><path d="M13.5 6.5l4 4"/></svg></span>
+          <span class="micro-record-tool-label">细铅笔</span>
+        </button>
+        <button class="micro-record-tool" data-tool="marker" onclick="selectMicroRecordTool('marker')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l6-6 6 6"/><path d="M8 19l8-8"/></svg></span>
+          <span class="micro-record-tool-label">粗笔</span>
+        </button>
+        <button class="micro-record-tool" data-tool="eraser" onclick="selectMicroRecordTool('eraser')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16l8-8 4 4-8 8H7z"/><path d="M4 20h8"/></svg></span>
+          <span class="micro-record-tool-label">橡皮擦</span>
+        </button>
+        <button class="micro-record-tool" data-tool="clear" onclick="clearMicroRecordCanvas()">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M9 6V4h6v2"/><path d="M7 10v7"/><path d="M12 10v7"/><path d="M17 10v7"/><path d="M6 6l1 14h10l1-14"/></svg></span>
+          <span class="micro-record-tool-label">清空</span>
+        </button>
+        <button class="micro-record-tool" data-tool="undo" onclick="handleMicroRecordHistory('undo')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5"/><path d="M4 12h9a5 5 0 0 1 0 10h-1"/></svg></span>
+          <span class="micro-record-tool-label">撤销</span>
+        </button>
+        <button class="micro-record-tool" data-tool="redo" onclick="handleMicroRecordHistory('redo')">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l5 5-5 5"/><path d="M20 12h-9a5 5 0 0 0 0 10h1" transform="translate(0 -8)"/></svg></span>
+          <span class="micro-record-tool-label">重做</span>
+        </button>
+        <button class="micro-record-tool" data-tool="material" onclick="openMicroMaterialModal()">
+          <span class="micro-record-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>
+          <span class="micro-record-tool-label">选素材</span>
+        </button>
+      </div>
+      <div class="micro-record-color-group">
+        <div class="micro-record-color-title">颜色</div>
+        <div class="micro-record-colors">
+          <button class="micro-record-color active" style="background:#ff5a36;" onclick="selectMicroRecordColor('#ff5a36')"></button>
+          <button class="micro-record-color" style="background:#5b8cff;" onclick="selectMicroRecordColor('#5b8cff')"></button>
+          <button class="micro-record-color" style="background:#60d195;" onclick="selectMicroRecordColor('#60d195')"></button>
+          <button class="micro-record-color" style="background:#8b5cf6;" onclick="selectMicroRecordColor('#8b5cf6')"></button>
+        </div>
+      </div>
+    </div>
+    <div class="micro-record-main">
+      <div class="micro-record-canvas">
+        <div class="micro-record-question-content">在平面直角坐标系中，已知直线l:y=2x+b与x轴交于点A，与y轴交于点B。点C（1，3）在直线l上方。过点C作CD⊥x轴于点D，连接BC。
+
+（1）若b=-1，求点A、点B的坐标，并计算线段AB的长度。</div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="microMaterialModal">
+    <div class="modal micro-material-modal" style="width: 640px;">
+      <div class="modal-header">
+        <span>选择素材</span>
+        <span class="modal-close" onclick="closeMicroMaterialModal()">×</span>
+      </div>
+      <div class="modal-body">
+        <div class="micro-material-tabs" id="microMaterialTabs"></div>
+        <div class="micro-material-list" id="microMaterialList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeMicroMaterialModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmMicroMaterialSelection()">确定使用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="answer-card-page" id="answerCardPage">
+  <div class="answer-card-topbar">
+    <button class="answer-card-back" onclick="closeAnswerCardPage()">
+      <span style="font-size:20px; line-height:1;">‹</span>
+      <span>返回</span>
+    </button>
+    <div class="answer-card-title">班级作业分析</div>
+    <div class="answer-card-topbar-right">
+      <span>仅看老师标记</span>
+      <label class="answer-card-switch">
+        <input type="checkbox">
+        <span class="answer-card-switch-slider"></span>
+      </label>
+    </div>
+  </div>
+  <div class="answer-card-body">
+    <div class="answer-card-summary">
+      <div class="answer-card-score-ring">
+        <div>
+          <span class="answer-card-score-value">0.0</span><span class="answer-card-score-unit">分</span>
+        </div>
+        <div class="answer-card-score-label">班级平均分</div>
+      </div>
+      <div class="answer-card-time">平均答题用时： <strong>0.1</strong> 分钟</div>
+    </div>
+    <div class="answer-card-legend">
+      <span class="answer-card-legend-title">答题情况</span>
+      <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#62ca97;"></span><span>>=85%</span></span>
+      <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#67b8f8;"></span><span>70-85%</span></span>
+      <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#ff4d4f;"></span><span>60-70%</span></span>
+      <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#ff8d8f;"></span><span>&lt;60%</span></span>
+      <span class="answer-card-legend-item"><span class="answer-card-legend-dot" style="background:#f2f2f2; border:1px solid #e1e1e1;"></span><span>待批</span></span>
+    </div>
+    <div class="answer-card-section-title">填空题</div>
+    <div class="answer-card-question-list">
+      <div class="answer-card-question-row">
+        <span class="answer-card-question-number">1.</span>
+        <span class="answer-card-question-pill">0%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="visual-overlay" id="imagePreviewOverlay" onclick="closeImagePreview()">
+  <div class="visual-stage" onclick="event.stopPropagation()">
+    <button class="visual-close" onclick="closeImagePreview()">×</button>
+    <img id="imagePreviewContent" src="" alt="题目解析预览">
+  </div>
+</div>
+
+<script>
+const uploadedStepImages = ['步骤1', '步骤2', '步骤3', '步骤4'].map((label, index) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
+    <defs>
+      <linearGradient id="bg${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f6fbf9" />
+        <stop offset="100%" stop-color="#e8f6f1" />
+      </linearGradient>
+    </defs>
+    <rect width="300" height="400" rx="24" fill="url(#bg${index})" />
+    <rect x="26" y="24" width="248" height="352" rx="18" fill="#ffffff" stroke="#d8ebe4" stroke-width="2" />
+    <rect x="48" y="54" width="84" height="28" rx="14" fill="#60d195" opacity="0.14" />
+    <text x="90" y="73" text-anchor="middle" font-size="14" fill="#60d195" font-family="PingFang SC, Arial">${label}</text>
+    <text x="150" y="132" text-anchor="middle" font-size="20" fill="#304156" font-family="PingFang SC, Arial">上传的错题解析</text>
+    <text x="150" y="166" text-anchor="middle" font-size="20" fill="#304156" font-family="PingFang SC, Arial">步骤示意图</text>
+    <rect x="58" y="206" width="184" height="10" rx="5" fill="#e6f5f1" />
+    <rect x="58" y="232" width="154" height="10" rx="5" fill="#edf3ef" />
+    <rect x="58" y="258" width="168" height="10" rx="5" fill="#edf3ef" />
+    <rect x="58" y="302" width="72" height="26" rx="13" fill="#60d195" opacity="0.12" />
+    <text x="94" y="320" text-anchor="middle" font-size="12" fill="#60d195" font-family="PingFang SC, Arial">步骤截图</text>
+  </svg>
+`)}`);
+function createLongQuestionPageImage(pageNumber, pageTotal) {
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+    <svg xmlns='http://www.w3.org/2000/svg' width='720' height='1180' viewBox='0 0 720 1180'>
+      <defs>
+        <linearGradient id='bg' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stop-color='#f8fbff'/>
+          <stop offset='100%' stop-color='#eef4ff'/>
+        </linearGradient>
+      </defs>
+      <rect width='720' height='1180' rx='24' fill='url(#bg)'/>
+      <rect x='28' y='28' width='664' height='1124' rx='18' fill='#ffffff' stroke='#d9e4f2' stroke-width='2'/>
+      <rect x='58' y='56' width='196' height='36' rx='18' fill='#5b8cff' opacity='0.12'/>
+      <text x='156' y='79' text-anchor='middle' font-size='16' fill='#5b8cff' font-family='PingFang SC, Arial'>长图题面 第${pageNumber}页</text>
+      <rect x='84' y='118' width='552' height='10' rx='5' fill='#e8eef8'/>
+      <rect x='84' y='144' width='520' height='10' rx='5' fill='#edf2f9'/>
+      <rect x='84' y='170' width='546' height='10' rx='5' fill='#edf2f9'/>
+      <rect x='84' y='208' width='552' height='270' rx='18' fill='#f3f7fd' stroke='#d7e3f1' stroke-dasharray='8 8'/>
+      <path d='M108 450l112-96 118 74 126-152 140 174' fill='none' stroke='#5b8cff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>
+      <circle cx='108' cy='450' r='8' fill='#5b8cff'/>
+      <circle cx='220' cy='354' r='8' fill='#5b8cff'/>
+      <circle cx='338' cy='428' r='8' fill='#5b8cff'/>
+      <circle cx='464' cy='276' r='8' fill='#5b8cff'/>
+      <circle cx='604' cy='450' r='8' fill='#5b8cff'/>
+      <rect x='84' y='524' width='552' height='12' rx='6' fill='#e8eef8'/>
+      <rect x='84' y='554' width='506' height='12' rx='6' fill='#edf2f9'/>
+      <rect x='84' y='584' width='532' height='12' rx='6' fill='#edf2f9'/>
+      <rect x='84' y='614' width='468' height='12' rx='6' fill='#edf2f9'/>
+      <rect x='84' y='668' width='552' height='160' rx='18' fill='#f9fbfe' stroke='#dbe5f2'/>
+      <rect x='110' y='700' width='204' height='96' rx='14' fill='#edf4ff'/>
+      <rect x='338' y='700' width='270' height='20' rx='10' fill='#e8eef8'/>
+      <rect x='338' y='736' width='238' height='20' rx='10' fill='#edf2f9'/>
+      <rect x='338' y='772' width='184' height='20' rx='10' fill='#edf2f9'/>
+      <rect x='84' y='864' width='552' height='12' rx='6' fill='#e8eef8'/>
+      <rect x='84' y='894' width='488' height='12' rx='6' fill='#edf2f9'/>
+      <rect x='84' y='924' width='552' height='12' rx='6' fill='#edf2f9'/>
+      <rect x='84' y='954' width='360' height='12' rx='6' fill='#edf2f9'/>
+      <rect x='520' y='1010' width='116' height='36' rx='18' fill='#eef5ff' stroke='#d7e3f4'/>
+      <text x='578' y='1033' text-anchor='middle' font-size='15' fill='#5b8cff' font-family='PingFang SC, Arial'>${pageNumber}/${pageTotal}</text>
+      <circle cx='604' cy='1096' r='30' fill='#60d195' opacity='0.14'/>
+      <path d='M590 1096l10 10 22-24' fill='none' stroke='#60d195' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>
+    </svg>
+  `)}`;
+}
+const questionViews = [
+  {
+    counter: '1/2题',
+    stemHtml: `
+      在平面直角坐标系中，已知直线l:y=2x+b与 x轴交于点 A，与y轴交于点B。点C（1.3）在直线l上方。过点C作 CD⊥x轴于点D，连接 BC。
+    `,
+    subQuestions: [
+      {
+        label: '第1小题',
+        progress: '1/3',
+        content: '（1）若b=-1，求点A、点B的坐标，并计算线段AB的长度。'
+      },
+      {
+        label: '第2小题',
+        progress: '2/3',
+        content: '（2）若△BCD的面积为6，求b的值。'
+      },
+      {
+        label: '第3小题',
+        progress: '3/3',
+        content: '（3）在y轴上是否存在点P，使△PBC为等腰三角形？若存在，求出点P的坐标；若不存在，请说明理由。'
+      }
+    ],
+    classCorrect: {
+      rate: 100,
+      answered: 1,
+      correct: 1,
+      wrong: 0,
+      detailTitle: '得分分布',
+      detailMode: 'score-band',
+      options: [
+        { key: 'all-wrong', label: '全错', count: 0, ratio: 0, students: [], drawerTitle: '全错学生名单' },
+        { key: '0-1', label: '(0-1)分', count: 0, ratio: 0, students: [], drawerTitle: '(0-1)分学生名单' },
+        { key: '1-2', label: '(1-2)分', count: 1, ratio: 100, students: [{ name: '王佳琪', number: '学号 20260001' }], drawerTitle: '(1-2)分学生名单' },
+        { key: '2-3', label: '(2-3)分', count: 0, ratio: 0, students: [], drawerTitle: '(2-3)分学生名单' },
+        { key: '3-4', label: '(3-4)分', count: 0, ratio: 0, students: [], drawerTitle: '(3-4)分学生名单' },
+        { key: '4-5', label: '(4-5)分', count: 0, ratio: 0, students: [], drawerTitle: '(4-5)分学生名单' },
+        { key: 'all-right', label: '全对', count: 0, ratio: 0, students: [], drawerTitle: '全对学生名单' }
+      ]
+    }
+  },
+  {
+    counter: '2/2题',
+    longImagePages: [1, 2, 3].map(page => ({ src: createLongQuestionPageImage(page, 3), alt: `长图题面第${page}页` })),
+    classCorrect: {
+      rate: 68,
+      answered: 22,
+      correct: 15,
+      wrong: 7,
+      detailTitle: '答题详情',
+      detailMode: 'option',
+      options: [
+        { key: 'A', label: '选A学生', count: 3, ratio: 14, students: [{ name: '张子恒', number: '学号 20260211' }, { name: '刘昕悦', number: '学号 20260212' }, { name: '曹嘉铭', number: '学号 20260213' }] },
+        { key: 'B', label: '选B学生', count: 15, ratio: 68, students: [{ name: '林可欣', number: '学号 20260214' }, { name: '王沐辰', number: '学号 20260215' }, { name: '赵宇航', number: '学号 20260216' }, { name: '许晴川', number: '学号 20260217' }, { name: '唐若妍', number: '学号 20260218' }, { name: '陈皓轩', number: '学号 20260219' }, { name: '周乐然', number: '学号 20260220' }, { name: '邵雨桐', number: '学号 20260221' }, { name: '高梓晨', number: '学号 20260222' }, { name: '顾一诺', number: '学号 20260223' }, { name: '郑嘉瑞', number: '学号 20260224' }, { name: '韩沐阳', number: '学号 20260225' }, { name: '罗心妍', number: '学号 20260226' }, { name: '杜景宸', number: '学号 20260227' }, { name: '袁可歆', number: '学号 20260228' }] },
+        { key: 'C', label: '选C学生', count: 4, ratio: 18, students: [{ name: '冯奕晨', number: '学号 20260229' }, { name: '蒋依依', number: '学号 20260230' }, { name: '宋书涵', number: '学号 20260231' }, { name: '何明轩', number: '学号 20260232' }] },
+        { key: 'D', label: '选D学生', count: 0, ratio: 0, students: [] }
+      ]
+    }
+  }
+];
+let annotations = [];
+let currentQuestionIndex = 0;
+let currentSubQuestionIndexMap = questionViews.map(() => 0);
+let currentLongImagePageIndexMap = questionViews.map(() => 0);
+let isLongImagePageDropdownOpen = false;
+let currentFilter = 'all';
+let pendingAnnoType = '';
+let pendingTextContent = '';
+let pendingImages = [];
+let textAnnoImages = [];
+let classCorrectExpanded = false;
+let teacherAnnoFabExpanded = false;
+const microResourceTabs = ['我的资源库', '我的收藏'];
+const microResourceOptions = [
+  { id: 'res-1', source: '我的资源库', name: '一次函数截距与斜率专题微课', duration: '02:30', desc: '结合图像理解A点、B点坐标求法，并演示线段AB长度计算。' },
+  { id: 'res-2', source: '我的资源库', name: '基础复习微课', duration: '01:48', desc: '回顾一次函数表达式、图像和坐标轴交点的基础概念。' },
+  { id: 'fav-1', source: '我的收藏', name: '交点与距离公式讲解', duration: '03:12', desc: '聚焦一次函数与坐标轴交点求法，并串联距离公式完成线段长度计算。' },
+  { id: 'fav-2', source: '我的收藏', name: '一次函数题型拆解', duration: '02:05', desc: '按题型拆解斜率、截距和图像信息，帮助学生快速定位解题步骤。' }
+];
+let currentMicroResourceTab = '我的资源库';
+let selectedMicroResourceId = 'res-1';
+let microRecordInterval = null;
+let microRecordSeconds = 0;
+let microRecordPaused = false;
+let microRecordState = 'idle';
+let activeMicroRecordTool = 'pencil';
+let activeMicroRecordColor = '#ff5a36';
+let currentMicroMaterialType = '全部';
+let selectedMicroMaterialId = 'material-3';
+const microRecordToolLabelMap = {
+  select: '选择工具',
+  square: '正方形工具',
+  circle: '圆形工具',
+  line: '线段工具',
+  pencil: '细铅笔',
+  marker: '粗笔',
+  eraser: '橡皮擦'
+};
+const microRecordColorLabelMap = {
+  '#ff5a36': '红色',
+  '#5b8cff': '蓝色',
+  '#60d195': '绿色',
+  '#8b5cf6': '紫色'
+};
+const microMaterialTypes = ['全部', '课件', '试卷', '作业', '教材', '图片', '视频'];
+const microMaterialOptions = [
+  { id: 'material-1', type: '课件', icon: '📘', name: '一次函数图像与性质课件', meta: '12页｜九年级数学', desc: '适合讲解斜率、截距及图像变化规律。' },
+  { id: 'material-2', type: '试卷', icon: '🧾', name: '单元检测卷（函数专题）', meta: '8页｜期中复习', desc: '覆盖一次函数、反比例函数典型综合题。' },
+  { id: 'material-3', type: '作业', icon: '📝', name: '九年级数学阶段作业（一次函数综合）', meta: '作业第1页｜班级统一作业', desc: '已加载资源库中的作业素材，可在当前页面进行圈画讲解、重点标注和过程演示。' },
+  { id: 'material-4', type: '教材', icon: '📗', name: '人教版九上教材例题页', meta: '教材P56-P57', desc: '包含一次函数与坐标轴交点相关例题与变式。' },
+  { id: 'material-5', type: '图片', icon: '🖼️', name: '学生错题拍照图', meta: '图片素材｜2张', desc: '适合对学生典型错题进行局部放大批注。' },
+  { id: 'material-6', type: '视频', icon: '🎬', name: '函数图像动态演示视频', meta: '02:18｜讲解素材', desc: '用于补充函数图像变化过程的动态演示。' }
+];
+let isVoiceRecordingActive = false;
+let isMarkExplainActive = false;
+let currentRightTab = 'annotation';
+let microResourceDescription = '';
+let currentSelectedClassCorrectOptionKey = null;
+
+function openAnswerCardPage() {
+  document.getElementById('answerCardPage').classList.add('active');
+}
+
+function closeAnswerCardPage() {
+  document.getElementById('answerCardPage').classList.remove('active');
+}
+
+function toggleClassCorrectDetails() {
+  classCorrectExpanded = !classCorrectExpanded;
+  const card = document.getElementById('classCorrectCard');
+  const toggle = document.getElementById('classCorrectToggle');
+  card.classList.toggle('expanded', classCorrectExpanded);
+  toggle.querySelector('span').innerText = classCorrectExpanded ? '收起答题详情' : '查看答题详情';
+}
+
+function getCurrentQuestionView() {
+  return questionViews[currentQuestionIndex];
+}
+
+function getCurrentSubQuestionIndex() {
+  const currentQuestion = getCurrentQuestionView();
+  if (!currentQuestion.subQuestions?.length) return 0;
+  const currentIndex = currentSubQuestionIndexMap[currentQuestionIndex] || 0;
+  return Math.min(currentIndex, currentQuestion.subQuestions.length - 1);
+}
+
+function buildQuestionTitleHtml(question) {
+  if (question.longImagePages?.length) {
+    const totalPages = question.longImagePages.length;
+    const currentPageIndex = Math.min(Math.max(currentLongImagePageIndexMap[currentQuestionIndex] || 0, 0), totalPages - 1);
+    const currentPage = question.longImagePages[currentPageIndex];
+    const optionsHtml = question.longImagePages.map((_, index) => `
+      <button class="long-image-page-option ${index === currentPageIndex ? 'active' : ''}" type="button" onclick="selectLongImagePage(${index})">第${index + 1}页</button>
+    `).join('');
+    return `
+      <div class="long-image-page-switch">
+        <div class="long-image-page-select ${isLongImagePageDropdownOpen ? 'open' : ''}">
+          <button class="long-image-page-current" type="button" onclick="toggleLongImagePageDropdown()">
+            <span>${currentPageIndex + 1}/${totalPages}</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="long-image-page-options">
+            ${optionsHtml}
+          </div>
+        </div>
+      </div>
+      <div class="q-title-image-wrap">
+        <img src="${currentPage.src}" alt="${currentPage.alt || '长图题面'}">
+      </div>
+    `;
+  }
+  if (!question.subQuestions?.length) return question.titleHtml;
+  const currentSubQuestionIndex = getCurrentSubQuestionIndex();
+  const currentSubQuestion = question.subQuestions[currentSubQuestionIndex];
+  const prevDisabled = currentSubQuestionIndex === 0 ? 'disabled' : '';
+  const nextDisabled = currentSubQuestionIndex === question.subQuestions.length - 1 ? 'disabled' : '';
+  return `
+    ${question.stemHtml}<br><br>
+    <div class="sub-question-switch">
+      <div class="sub-question-switch-label">
+        <span class="sub-question-chip">${currentSubQuestion.label}</span>
+        <span>${currentSubQuestion.progress}</span>
+      </div>
+      <div class="sub-question-switch-actions">
+        <button class="sub-question-switch-btn" type="button" onclick="switchSubQuestion(-1)" ${prevDisabled}>上一小题</button>
+        <button class="sub-question-switch-btn" type="button" onclick="switchSubQuestion(1)" ${nextDisabled}>下一小题</button>
+      </div>
+    </div>
+    <div class="sub-question-content">${currentSubQuestion.content}</div>
+  `;
+}
+
+function toggleLongImagePageDropdown() {
+  const currentQuestion = getCurrentQuestionView();
+  if (!currentQuestion.longImagePages?.length) return;
+  isLongImagePageDropdownOpen = !isLongImagePageDropdownOpen;
+  renderQuestionTitle();
+}
+
+function selectLongImagePage(pageIndex) {
+  const currentQuestion = getCurrentQuestionView();
+  if (!currentQuestion.longImagePages?.length) return;
+  const totalPages = currentQuestion.longImagePages.length;
+  if (pageIndex < 0 || pageIndex >= totalPages) return;
+  currentLongImagePageIndexMap[currentQuestionIndex] = pageIndex;
+  isLongImagePageDropdownOpen = false;
+  renderQuestionTitle();
+  const questionScrollArea = document.querySelector('.question-scroll-area');
+  if (questionScrollArea) questionScrollArea.scrollTop = 0;
+}
+
+function renderQuestionTitle() {
+  const questionTitle = document.getElementById('questionTitle');
+  if (!questionTitle) return;
+  questionTitle.innerHTML = buildQuestionTitleHtml(getCurrentQuestionView());
+}
+
+function renderClassCorrectCard() {
+  const currentQuestion = getCurrentQuestionView();
+  const classCorrect = currentQuestion.classCorrect;
+  const card = document.getElementById('classCorrectCard');
+  const toggle = document.getElementById('classCorrectToggle');
+  const detailTitle = document.getElementById('ansDetailsTitle');
+  const availableOptions = classCorrect.options || [];
+  if (!availableOptions.some(option => option.key === currentSelectedClassCorrectOptionKey)) {
+    currentSelectedClassCorrectOptionKey = availableOptions.find(option => option.count > 0)?.key || availableOptions[0]?.key || null;
+  }
+  document.getElementById('classCorrectValue').innerText = `${classCorrect.rate}%`;
+  document.getElementById('classCorrectMeta').innerText = `本题共 ${classCorrect.answered} 人作答`;
+  document.getElementById('classCorrectBarFill').style.width = `${classCorrect.rate}%`;
+  document.getElementById('classCorrectCount').innerText = `正确人数 ${classCorrect.correct} 人`;
+  document.getElementById('classWrongCount').innerText = `错误人数 ${classCorrect.wrong} 人`;
+  if (detailTitle) detailTitle.innerText = classCorrect.detailTitle || '答题详情';
+  document.getElementById('optionList').className = classCorrect.detailMode === 'score-band' ? 'score-band-list' : 'opt-list';
+  document.getElementById('optionList').innerHTML = classCorrect.detailMode === 'score-band'
+    ? classCorrect.options.map(option => `
+      <div class="score-band-item ${option.count > 0 ? 'active' : ''} ${currentSelectedClassCorrectOptionKey === option.key ? 'selected' : ''}" onclick="openOptionStudentDrawer('${option.key}')">
+        <div class="score-band-label">${option.label}</div>
+        <div class="score-band-bar">
+          <div class="score-band-bar-fill" style="width: ${option.ratio}%;"></div>
+        </div>
+        <div class="score-band-meta">${option.count}人 占比${option.ratio}%</div>
+      </div>
+    `).join('')
+    : classCorrect.options.map(option => `
+      <div class="opt-item ${option.count > 0 ? 'active' : ''} ${currentSelectedClassCorrectOptionKey === option.key ? 'selected' : ''}" onclick="openOptionStudentDrawer('${option.key}')">
+        <div class="opt-letter">${option.key}</div>
+        <div class="opt-info">
+          <div class="opt-text">
+            <span class="opt-text-main">${option.label}</span>
+            <span class="opt-text-sub">${option.count}人 占比${option.ratio}%</span>
+          </div>
+          <div class="opt-bar-bg">
+            <div class="opt-bar-fill" style="width: ${option.ratio}%;"></div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  renderSelectedClassCorrectStudents();
+  if (card) card.classList.toggle('expanded', classCorrectExpanded);
+  if (toggle) toggle.querySelector('span').innerText = classCorrectExpanded ? '收起答题详情' : '查看答题详情';
+}
+
+function renderQuestionContent() {
+  const currentQuestion = getCurrentQuestionView();
+  const questionScrollArea = document.querySelector('.question-scroll-area');
+  const questionCounter = document.getElementById('questionCounter');
+  const prevButton = document.getElementById('prevQuestionBtn');
+  const nextButton = document.getElementById('nextQuestionBtn');
+  renderQuestionTitle();
+  if (questionCounter) questionCounter.innerText = currentQuestion.counter;
+  renderClassCorrectCard();
+  if (questionScrollArea) questionScrollArea.scrollTop = 0;
+  if (prevButton) prevButton.disabled = currentQuestionIndex === 0;
+  if (nextButton) nextButton.disabled = currentQuestionIndex === questionViews.length - 1;
+}
+
+function switchQuestion(step) {
+  const nextIndex = currentQuestionIndex + step;
+  if (nextIndex < 0 || nextIndex >= questionViews.length) return;
+  currentQuestionIndex = nextIndex;
+  isLongImagePageDropdownOpen = false;
+  currentSelectedClassCorrectOptionKey = null;
+  renderQuestionContent();
+}
+
+function switchSubQuestion(step) {
+  const currentQuestion = getCurrentQuestionView();
+  if (!currentQuestion.subQuestions?.length) return;
+  const nextIndex = getCurrentSubQuestionIndex() + step;
+  if (nextIndex < 0 || nextIndex >= currentQuestion.subQuestions.length) return;
+  currentSubQuestionIndexMap[currentQuestionIndex] = nextIndex;
+  renderQuestionTitle();
+  const questionScrollArea = document.querySelector('.question-scroll-area');
+  if (questionScrollArea) questionScrollArea.scrollTop = 0;
+}
+
+function triggerFabAction(type) {
+  teacherAnnoFabExpanded = false;
+  renderTeacherAnnoFab();
+  if (type === 'text') openTextAnnoModal();
+  else if (type === 'voice') openVoiceRecordingModal();
+  else if (type === 'micro') openMicroResourceModal();
+}
+
+function toggleTeacherAnnoFab() {
+  teacherAnnoFabExpanded = !teacherAnnoFabExpanded;
+  renderTeacherAnnoFab();
+}
+
+function renderTeacherAnnoFab() {
+  const fab = document.getElementById('teacherAnnoFab');
+  const trigger = document.getElementById('teacherAnnoFabTrigger');
+  if (!fab || !trigger) return;
+  fab.classList.toggle('active', teacherAnnoFabExpanded);
+  trigger.innerHTML = teacherAnnoFabExpanded
+    ? '<span class="anno-fab-icon">×</span><span>收起批注</span>'
+    : '<span class="anno-fab-icon">＋</span><span>发起批注</span>';
+}
+
+function renderTeacherAnnoTabVisibility() {
+  const teacherAnnoTab = document.getElementById('teacherAnnoTab');
+  if (!teacherAnnoTab) return;
+  const hasAnnotations = annotations.length > 0;
+  teacherAnnoTab.style.display = hasAnnotations ? 'block' : 'none';
+  if (!hasAnnotations && currentRightTab === 'annotation') {
+    switchRightTab('analysis');
+  }
+}
+
+function toggleMarkExplain() {
+  isMarkExplainActive = !isMarkExplainActive;
+  const button = document.getElementById('markExplainBtn');
+  button.innerText = isMarkExplainActive ? '取消标记' : '标记讲解';
+  button.classList.toggle('active', isMarkExplainActive);
+}
+
+function switchRightTab(tab) {
+  currentRightTab = tab;
+  const isAnalysis = tab === 'analysis';
+  document.getElementById('answerAnalysisTab').classList.toggle('active', isAnalysis);
+  document.getElementById('teacherAnnoTab').classList.toggle('active', !isAnalysis);
+  document.getElementById('answerAnalysisPanel').classList.toggle('active', isAnalysis);
+  document.getElementById('teacherAnnoPanel').classList.toggle('hidden', isAnalysis);
+  document.getElementById('rightPanelBody').style.background = isAnalysis ? '#ffffff' : '#f8f9fa';
+}
+
+function openOptionStudentDrawer(option) {
+  currentSelectedClassCorrectOptionKey = option;
+  classCorrectExpanded = true;
+  renderClassCorrectCard();
+}
+
+function renderSelectedClassCorrectStudents() {
+  const panelTitle = document.getElementById('classCorrectStudentTitle');
+  const panelSub = document.getElementById('classCorrectStudentSub');
+  const panelList = document.getElementById('classCorrectStudentList');
+  if (!panelTitle || !panelSub || !panelList) return;
+  const selectedOption = getCurrentQuestionView().classCorrect.options.find(item => item.key === currentSelectedClassCorrectOptionKey);
+  const students = selectedOption?.students || [];
+  panelTitle.innerText = selectedOption?.drawerTitle || `${selectedOption?.label || '学生'}名单`;
+  panelSub.innerText = `共${students.length}人`;
+  panelList.innerHTML = students.length
+    ? students.map(student => `
+      <div class="class-correct-student-name-chip">${student.name}</div>
+    `).join('')
+    : '<div class="class-correct-student-empty-tip">当前分段暂无学生数据</div>';
+}
+
+function closeOptionStudentDrawer() {
+  document.getElementById('optionStudentDrawer').classList.remove('active');
+}
+
+// Text Anno Logic
+function openTextAnnoModal() {
+  document.getElementById('textAnnoModal').classList.add('active');
+  document.getElementById('textAnnoInput').value = '';
+  document.getElementById('textAnnoCount').innerText = '0';
+  textAnnoImages = [];
+  renderImagePreviews();
+}
+
+function closeTextAnnoModal() {
+  document.getElementById('textAnnoModal').classList.remove('active');
+}
+
+document.getElementById('textAnnoInput').addEventListener('input', function(e) {
+  document.getElementById('textAnnoCount').innerText = e.target.value.length;
+});
+
+function handleImageUpload(e) {
+  const files = Array.from(e.target.files);
+  const remaining = 5 - textAnnoImages.length;
+  const toAdd = files.slice(0, remaining).filter(f => f.type === 'image/png' || f.type === 'image/jpeg' || f.type === 'image/jpg');
+  
+  if (toAdd.length < files.length) {
+    showToast('最多上传5张图片，且仅支持png/jpg格式');
+  }
+  
+  toAdd.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      textAnnoImages.push(e.target.result);
+      renderImagePreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+  
+  e.target.value = ''; // Reset
+}
+
+function removeImage(index) {
+  textAnnoImages.splice(index, 1);
+  renderImagePreviews();
+}
+
+function renderImagePreviews() {
+  const container = document.getElementById('imagePreviewContainer');
+  container.innerHTML = '';
+  textAnnoImages.forEach((src, index) => {
+    container.innerHTML += `
+      <div style="position:relative; width:80px; height:80px; border-radius:8px; overflow:hidden; border:1px solid var(--border);">
+        <img src="${src}" style="width:100%; height:100%; object-fit:cover;">
+        <div style="position:absolute; top:2px; right:2px; background:rgba(0,0,0,0.5); color:#fff; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:12px;" onclick="removeImage(${index})">×</div>
+      </div>
+    `;
+  });
+  
+  document.getElementById('uploadBtn').style.display = textAnnoImages.length >= 5 ? 'none' : 'flex';
+}
+
+function finishTextAnno() {
+  const text = document.getElementById('textAnnoInput').value.trim();
+  if (!text && textAnnoImages.length === 0) {
+    showToast('请输入批注内容或上传图片');
+    return;
+  }
+  
+  pendingTextContent = text;
+  pendingImages = [...textAnnoImages];
+  
+  closeTextAnnoModal();
+  openPushModal('text');
+}
+
+// Recording Logic
+let recordInterval = null;
+let recordSeconds = 0;
+let isVoiceRecordingPaused = false;
+const MAX_RECORD_SECONDS = 300; // 5 minutes
+
+function openVoiceRecordingModal() {
+  isVoiceRecordingActive = false;
+  isVoiceRecordingPaused = false;
+  recordSeconds = 0;
+  updateRecordTime();
+  syncVoiceRecordingUi();
+  document.getElementById('recordingModal').classList.add('active');
+}
+
+function startVoiceRecording() {
+  if (recordInterval) clearInterval(recordInterval);
+  isVoiceRecordingActive = true;
+  isVoiceRecordingPaused = false;
+  syncVoiceRecordingUi();
+  recordInterval = setInterval(() => {
+    recordSeconds++;
+    updateRecordTime();
+    if (recordSeconds >= MAX_RECORD_SECONDS) {
+      finishRecording();
+    }
+  }, 1000);
+}
+
+function syncVoiceRecordingUi() {
+  const pauseButton = document.getElementById('recordPauseBtn');
+  const isStarted = isVoiceRecordingActive || isVoiceRecordingPaused;
+  document.getElementById('recordingModalTitle').innerText = isVoiceRecordingActive ? '正在录制语音批注...' : (isVoiceRecordingPaused ? '语音批注已暂停' : '语音批注');
+  document.getElementById('recordLimitText').innerText = isVoiceRecordingActive
+    ? '最长允许录制 05:00'
+    : (isVoiceRecordingPaused ? '录制已暂停，可继续录制或直接完成' : '点击开始录制后开始计时，最长允许录制 05:00');
+  document.getElementById('recordPrimaryBtn').innerText = isStarted ? '完成录制' : '开始录制';
+  document.getElementById('recordWave').classList.toggle('idle', !isVoiceRecordingActive);
+  if (pauseButton) {
+    pauseButton.style.display = isStarted ? 'inline-flex' : 'none';
+    pauseButton.innerText = isVoiceRecordingPaused ? '继续录制' : '暂停录制';
+  }
+}
+
+function handleVoiceRecordPrimaryAction() {
+  if (!isVoiceRecordingActive && !isVoiceRecordingPaused) {
+    startVoiceRecording();
+    return;
+  }
+  finishRecording();
+}
+
+function toggleVoiceRecordingPause() {
+  if (isVoiceRecordingActive) {
+    if (recordInterval) clearInterval(recordInterval);
+    recordInterval = null;
+    isVoiceRecordingActive = false;
+    isVoiceRecordingPaused = true;
+    syncVoiceRecordingUi();
+    return;
+  }
+  if (isVoiceRecordingPaused) {
+    startVoiceRecording();
+  }
+}
+
+function updateRecordTime() {
+  const m = Math.floor(recordSeconds / 60).toString().padStart(2, '0');
+  const s = (recordSeconds % 60).toString().padStart(2, '0');
+  document.getElementById('recordTimer').innerText = `${m}:${s}`;
+}
+
+function cancelRecording() {
+  if (recordInterval) clearInterval(recordInterval);
+  recordInterval = null;
+  isVoiceRecordingActive = false;
+  isVoiceRecordingPaused = false;
+  document.getElementById('recordingModal').classList.remove('active');
+}
+
+function finishRecording() {
+  if (!isVoiceRecordingActive && !isVoiceRecordingPaused) return;
+  if (recordInterval) clearInterval(recordInterval);
+  recordInterval = null;
+  isVoiceRecordingActive = false;
+  isVoiceRecordingPaused = false;
+  document.getElementById('recordingModal').classList.remove('active');
+  openPushModal('voice');
+}
+
+function openMicroResourceModal() {
+  currentMicroResourceTab = '我的资源库';
+  selectedMicroResourceId = '';
+  microResourceDescription = '';
+  document.getElementById('microResourceSearch').value = '';
+  renderMicroResourceTabs();
+  renderMicroResourceList();
+  document.getElementById('microResourceModal').classList.add('active');
+}
+
+function closeMicroResourceModal() {
+  document.getElementById('microResourceModal').classList.remove('active');
+}
+
+function openMicroRecordingModal() {
+  openMicroRecordingPage();
+}
+
+function closeMicroRecordingModal() {
+  closeMicroRecordingPage();
+}
+
+function startMicroRecordingFlow() {
+  closeMicroResourceModal();
+  openMicroRecordingModal();
+}
+
+function finishMicroRecordingFlow() {
+  if (microRecordState === 'idle') return;
+  closeMicroRecordingModal();
+  openPushModal('micro');
+}
+
+function renderMicroResourceTabs() {
+  const container = document.getElementById('microResourceTabs');
+  container.innerHTML = microResourceTabs.map(tab => `
+    <button class="micro-resource-tab ${tab === currentMicroResourceTab ? 'active' : ''}" onclick="switchMicroResourceTab('${tab}')">${tab}</button>
+  `).join('');
+}
+
+function switchMicroResourceTab(tab) {
+  currentMicroResourceTab = tab;
+  selectedMicroResourceId = '';
+  microResourceDescription = '';
+  renderMicroResourceTabs();
+  renderMicroResourceList();
+}
+
+function getFilteredMicroResources() {
+  const keyword = document.getElementById('microResourceSearch') ? document.getElementById('microResourceSearch').value.trim().toLowerCase() : '';
+  return microResourceOptions.filter(item => {
+    const matchesTab = item.source === currentMicroResourceTab;
+    const matchesKeyword = !keyword || item.name.toLowerCase().includes(keyword);
+    return matchesTab && matchesKeyword;
+  });
+}
+
+function getSelectedMicroResource() {
+  return microResourceOptions.find(item => item.id === selectedMicroResourceId);
+}
+
+function syncMicroResourceDesc(forceUseResourceDesc = false) {
+  const descInput = document.getElementById('microResourceDesc');
+  const selectedResource = getSelectedMicroResource();
+  if (!selectedResource) {
+    microResourceDescription = '';
+    if (descInput) descInput.value = '';
+    return;
+  }
+  const nextDesc = forceUseResourceDesc || !microResourceDescription
+    ? (selectedResource && selectedResource.desc ? selectedResource.desc : '')
+    : microResourceDescription;
+  microResourceDescription = nextDesc;
+  if (descInput) descInput.value = nextDesc;
+}
+
+function handleMicroResourceDescInput() {
+  const descInput = document.getElementById('microResourceDesc');
+  microResourceDescription = descInput ? descInput.value : '';
+}
+
+function chooseMicroResource(id) {
+  selectedMicroResourceId = id;
+  syncMicroResourceDesc(true);
+  renderMicroResourceList();
+}
+
+function submitMicroResourceSelection() {
+  const selectedResource = getSelectedMicroResource();
+  if (!selectedResource) {
+    showToast('请先勾选微课资源');
+    return;
+  }
+  handleMicroResourceDescInput();
+  closeMicroResourceModal();
+  openPushModal('micro');
+}
+
+function updateMicroResourceActionState() {
+  const hasSelectedResource = !!getSelectedMicroResource();
+  const descInput = document.getElementById('microResourceDesc');
+  const addBtn = document.getElementById('microResourceAddBtn');
+  if (descInput) {
+    descInput.disabled = !hasSelectedResource;
+    descInput.placeholder = hasSelectedResource ? '请输入本次微课资源描述（非必填）' : '请先勾选微课资源';
+  }
+  if (addBtn) addBtn.disabled = !hasSelectedResource;
+}
+
+function renderMicroResourceList() {
+  const list = document.getElementById('microResourceList');
+  const resources = getFilteredMicroResources();
+  if (!list) return;
+  if (!resources.some(item => item.id === selectedMicroResourceId)) {
+    selectedMicroResourceId = '';
+  }
+
+  if (resources.length === 0) {
+    list.innerHTML = '<div style="padding:32px 12px; text-align:center; color:var(--text-sub);">暂无资源</div>';
+    selectedMicroResourceId = '';
+    microResourceDescription = '';
+    syncMicroResourceDesc();
+    updateMicroResourceActionState();
+    return;
+  }
+
+  syncMicroResourceDesc(!microResourceDescription);
+  updateMicroResourceActionState();
+
+  list.innerHTML = resources.map(item => `
+    <div class="micro-resource-item ${item.id === selectedMicroResourceId ? 'active' : ''}" onclick="chooseMicroResource('${item.id}')">
+      <div class="micro-resource-item-main">
+        <span class="micro-resource-check ${item.id === selectedMicroResourceId ? 'active' : ''}">✓</span>
+        <div>
+        <div class="micro-resource-name">${item.name}</div>
+        <div class="micro-resource-meta">${item.duration}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getFilteredMicroMaterials() {
+  return microMaterialOptions.filter(item => currentMicroMaterialType === '全部' || item.type === currentMicroMaterialType);
+}
+
+function getSelectedMicroMaterial() {
+  return microMaterialOptions.find(item => item.id === selectedMicroMaterialId) || microMaterialOptions[0];
+}
+
+function renderMicroMaterialTabs() {
+  const container = document.getElementById('microMaterialTabs');
+  if (!container) return;
+  container.innerHTML = microMaterialTypes.map(type => `
+    <button class="micro-material-tab ${type === currentMicroMaterialType ? 'active' : ''}" onclick="switchMicroMaterialType('${type}')">${type}</button>
+  `).join('');
+}
+
+function renderMicroMaterialList() {
+  const list = document.getElementById('microMaterialList');
+  if (!list) return;
+  const materials = getFilteredMicroMaterials();
+  if (!materials.some(item => item.id === selectedMicroMaterialId)) {
+    selectedMicroMaterialId = materials[0] ? materials[0].id : selectedMicroMaterialId;
+  }
+  list.innerHTML = materials.map(item => `
+    <div class="micro-material-item ${item.id === selectedMicroMaterialId ? 'active' : ''}" onclick="chooseMicroMaterial('${item.id}')">
+      <div class="micro-material-thumb">${item.icon}</div>
+      <div class="micro-material-info">
+        <div class="micro-material-name">${item.name}</div>
+        <div class="micro-material-meta">${item.type}｜${item.meta}</div>
+        <div class="micro-material-desc">${item.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchMicroMaterialType(type) {
+  currentMicroMaterialType = type;
+  renderMicroMaterialTabs();
+  renderMicroMaterialList();
+}
+
+function chooseMicroMaterial(id) {
+  selectedMicroMaterialId = id;
+  renderMicroMaterialList();
+}
+
+function openMicroMaterialModal() {
+  renderMicroMaterialTabs();
+  renderMicroMaterialList();
+  document.getElementById('microMaterialModal').classList.add('active');
+}
+
+function closeMicroMaterialModal() {
+  document.getElementById('microMaterialModal').classList.remove('active');
+}
+
+function syncMicroRecordMaterialCard() {
+  const material = getSelectedMicroMaterial();
+  if (!material) return;
+  const typeEl = document.getElementById('microRecordMaterialType');
+  const nameEl = document.getElementById('microRecordMaterialName');
+  const descEl = document.getElementById('microRecordMaterialDesc');
+  const thumbEl = document.getElementById('microRecordMaterialThumb');
+  const toolEl = document.getElementById('microRecordToolStatus');
+  const colorEl = document.getElementById('microRecordColorStatus');
+  if (typeEl) typeEl.innerText = material.type;
+  if (nameEl) nameEl.innerText = material.name;
+  if (descEl) descEl.innerText = material.desc;
+  if (thumbEl) thumbEl.innerText = material.icon;
+  if (toolEl) toolEl.innerText = `当前工具：${microRecordToolLabelMap[activeMicroRecordTool] || '细铅笔'}`;
+  if (colorEl) colorEl.innerText = `当前颜色：${microRecordColorLabelMap[activeMicroRecordColor] || activeMicroRecordColor}`;
+}
+
+function confirmMicroMaterialSelection() {
+  syncMicroRecordMaterialCard();
+  closeMicroMaterialModal();
+  const material = getSelectedMicroMaterial();
+  showToast(`已添加素材：${material.name}`);
+}
+
+function selectMicroRecordTool(tool) {
+  activeMicroRecordTool = tool;
+  document.querySelectorAll('.micro-record-tool[data-tool]').forEach(button => {
+    const isAction = ['clear', 'undo', 'redo', 'material'].includes(button.dataset.tool);
+    button.classList.toggle('active', !isAction && button.dataset.tool === tool);
+  });
+  syncMicroRecordMaterialCard();
+}
+
+function selectMicroRecordColor(color) {
+  activeMicroRecordColor = color;
+  document.querySelectorAll('.micro-record-color').forEach(button => {
+    const buttonColor = (button.getAttribute('style').match(/background:\s*([^;]+)/) || [])[1];
+    button.classList.toggle('active', buttonColor === color);
+  });
+  syncMicroRecordMaterialCard();
+}
+
+function handleMicroRecordHistory(action) {
+  showToast(action === 'undo' ? '已撤销上一步绘图' : '已恢复被撤销的操作');
+}
+
+function clearMicroRecordCanvas() {
+  showToast('已清空当前素材上的绘制痕迹');
+}
+
+function openMicroRecordingPage() {
+  microRecordSeconds = 0;
+  microRecordPaused = false;
+  microRecordState = 'idle';
+  updateMicroRecordTimer();
+  if (microRecordInterval) clearInterval(microRecordInterval);
+  microRecordInterval = null;
+  syncMicroRecordMaterialCard();
+  syncMicroRecordUi();
+  document.getElementById('microRecordPage').classList.add('active');
+}
+
+function closeMicroRecordingPage() {
+  if (microRecordInterval) clearInterval(microRecordInterval);
+  microRecordInterval = null;
+  microRecordState = 'idle';
+  document.getElementById('microRecordPage').classList.remove('active');
+}
+
+function toggleMicroRecording() {
+  if (microRecordState === 'idle') {
+    microRecordPaused = false;
+    microRecordState = 'recording';
+    if (microRecordInterval) clearInterval(microRecordInterval);
+    microRecordInterval = setInterval(() => {
+      if (!microRecordPaused) {
+        microRecordSeconds++;
+        updateMicroRecordTimer();
+      }
+    }, 1000);
+  } else {
+    microRecordPaused = !microRecordPaused;
+    microRecordState = microRecordPaused ? 'paused' : 'recording';
+  }
+  syncMicroRecordUi();
+}
+
+function updateMicroRecordTimer() {
+  const m = Math.floor(microRecordSeconds / 60).toString().padStart(2, '0');
+  const s = (microRecordSeconds % 60).toString().padStart(2, '0');
+  const timerText = `${m}:${s}`;
+  const mainTimer = document.getElementById('microRecordTimer');
+  const secondaryTimer = document.getElementById('microRecordFooterTimer');
+  if (mainTimer) mainTimer.innerText = timerText;
+  if (secondaryTimer) secondaryTimer.innerText = timerText;
+}
+
+function syncMicroRecordUi() {
+  const statusPill = document.getElementById('microRecordStatusPill');
+  const statusText = document.getElementById('microRecordStatusText');
+  const toggleText = document.getElementById('microRecordToggleText');
+  const toggleIcon = document.getElementById('microRecordToggleIcon');
+  const toggleBtn = document.getElementById('microRecordToggleBtn');
+  const finishBtn = document.getElementById('microRecordFinishBtn');
+
+  statusPill.className = 'micro-record-status-pill';
+
+  if (microRecordState === 'idle') {
+    statusPill.classList.add('idle');
+    statusText.innerText = '未开始';
+    toggleBtn.className = 'micro-record-action primary';
+    toggleText.innerText = '开始录制';
+    toggleIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>';
+    finishBtn.disabled = true;
+    return;
+  }
+
+  finishBtn.disabled = false;
+
+  if (microRecordState === 'paused') {
+    statusPill.classList.add('paused');
+    statusText.innerText = '已暂停';
+    toggleBtn.className = 'micro-record-action primary';
+    toggleText.innerText = '继续录制';
+    toggleIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>';
+    return;
+  }
+
+  statusText.innerText = '录制中';
+  toggleBtn.className = 'micro-record-action secondary';
+  toggleText.innerText = '暂停录制';
+  toggleIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="6" width="3.5" height="12" rx="1.2"/><rect x="13.5" y="6" width="3.5" height="12" rx="1.2"/></svg>';
+}
+
+function renderTeacherAnnos() {
+  const list = document.getElementById('teacher-anno-list');
+  if (!list) return;
+  list.innerHTML = '';
+  renderTeacherAnnoTabVisibility();
+  if (annotations.length === 0) return;
+
+  for(let i=0; i<annotations.length; i++) {
+    const a = annotations[i];
+    
+    let contentHtml = '';
+    if (a.type === 'voice') {
+      contentHtml = `
+        <div class="player-box">
+          <button class="play-btn">▶</button>
+          <div class="progress-bar"><div class="progress-inner" style="width: 30%"></div></div>
+          <span style="font-size:13px; color: var(--text-sub); font-family: monospace;">00:45 / 02:30</span>
+        </div>
+      `;
+    } else if (a.type === 'micro') {
+      contentHtml = `
+        <div class="video-player-box">
+          <button class="video-play-btn">▶</button>
+          <span class="video-duration">${a.duration || '02:30'}</span>
+        </div>
+        <div style="background:#f8f9fa; padding:16px; border-radius:8px; margin-bottom:16px;">
+          ${a.desc ? `<div style="font-size:14px; line-height:1.7; color:var(--text-sub); white-space:pre-wrap; word-break:break-all;">${a.desc}</div>` : ''}
+        </div>
+      `;
+    } else if (a.type === 'text') {
+      let imagesHtml = '';
+      if (a.images && a.images.length > 0) {
+        let imgTags = '';
+        
+        a.images.forEach((img, idx) => {
+          if (idx < 3 || a.expandedImgs) {
+            imgTags += `<img src="${img}" style="width:100px; height:100px; object-fit:cover; border-radius:6px; border:1px solid var(--border); cursor:pointer;" onclick="openImagePreview('${img}')">`;
+          } else if (idx === 3 && !a.expandedImgs) {
+            const overflowCount = a.images.length - 3;
+            imgTags += `
+              <div style="position:relative; width:100px; height:100px; border-radius:6px; border:1px solid var(--border); cursor:pointer;" onclick="toggleImgExpand(${a.id})">
+                <img src="${img}" style="width:100%; height:100%; object-fit:cover; border-radius:6px; filter:brightness(0.5);">
+                <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; font-weight:bold;">+${overflowCount}</div>
+              </div>
+            `;
+          }
+        });
+        
+        imagesHtml = `
+          <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:12px;">
+            ${imgTags}
+          </div>
+          ${a.expandedImgs && a.images.length > 3 ? `<div style="margin-top:8px; font-size:13px; color:var(--primary); cursor:pointer;" onclick="toggleImgExpand(${a.id})">收起图片</div>` : ''}
+        `;
+      }
+      
+      contentHtml = `
+        <div style="background:#f8f9fa; padding:16px; border-radius:8px; margin-bottom:16px;">
+          ${a.text ? `<div style="font-size:15px; line-height:1.6; color:var(--text-main); white-space:pre-wrap; word-break:break-all;">${a.text}</div>` : ''}
+          ${imagesHtml}
+        </div>
+      `;
+    }
+
+    const html = `
+      <div class="anno-item">
+        <div class="anno-tags">
+          <span class="tag ${a.type === 'voice' ? 'tag-voice' : (a.type === 'micro' ? 'tag-micro' : 'tag-text')}">
+            ${a.type === 'voice' ? '🎤 语音批注' : (a.type === 'micro' ? '📹 微课批注' : '📝 图文批注')}
+          </span>
+          <span style="flex:1;">推送时间：${a.time}</span>
+          <button class="anno-delete-btn" onclick="deleteAnnotation(${a.id})">删除</button>
+        </div>
+        ${contentHtml}
+        <div class="anno-stats">
+          <span>推送范围：<strong style="color:var(--text-main); font-weight:500;">${a.scope}</strong></span>
+          <span>推送人数：<strong style="color:var(--text-main); font-weight:500;">${a.total}人</strong></span>
+          <span>已读：<span class="link" onclick="openStatsModal('read', ${a.total}, ${a.read})">${a.read}人</span></span>
+          <span>未读：<span class="link" style="color:var(--danger)" onclick="openStatsModal('unread', ${a.total}, ${a.read})">${a.total - a.read}人</span></span>
+        </div>
+      </div>
+    `;
+    list.innerHTML += html;
+  }
+}
+
+function toggleImgExpand(id) {
+  const anno = annotations.find(a => a.id === id);
+  if (anno) {
+    anno.expandedImgs = !anno.expandedImgs;
+    renderTeacherAnnos();
+  }
+}
+
+function deleteAnnotation(id) {
+  const annotation = annotations.find(item => item.id === id);
+  if (!annotation) return;
+  const typeLabel = annotation.type === 'voice' ? '语音批注' : (annotation.type === 'micro' ? '微课批注' : '图文批注');
+  if (!window.confirm(`确认删除这条${typeLabel}吗？`)) return;
+  annotations = annotations.filter(item => item.id !== id);
+  renderTeacherAnnos();
+  showToast(`已删除${typeLabel}`);
+}
+
+function openImagePreview(src) {
+  document.getElementById('imagePreviewContent').src = src;
+  document.getElementById('imagePreviewOverlay').classList.add('active');
+}
+
+function closeImagePreview() {
+  document.getElementById('imagePreviewOverlay').classList.remove('active');
+  document.getElementById('imagePreviewContent').src = '';
+}
+
+// Push Modal
+function openPushModal(type) {
+  pendingAnnoType = type;
+  document.getElementById('pushModal').classList.add('active');
+}
+
+function closePushModal() {
+  document.getElementById('pushModal').classList.remove('active');
+  pendingAnnoType = '';
+}
+
+function confirmPush() {
+  const scopeInput = document.querySelector('input[name="pushScope"]:checked');
+  const scope = scopeInput ? scopeInput.value : '答错学生';
+  const total = scope === '答错学生' ? 22 : 40;
+  
+  annotations.forEach(a => a.isLatest = false);
+  
+  const now = new Date();
+  const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  
+  const newAnno = {
+    id: Date.now(),
+    type: pendingAnnoType,
+    time: timeStr,
+    scope: scope,
+    total: total,
+    read: 0,
+    isLatest: true
+  };
+  
+  if (pendingAnnoType === 'text') {
+    newAnno.text = pendingTextContent;
+    newAnno.images = pendingImages;
+    newAnno.expandedImgs = false;
+  } else if (pendingAnnoType === 'micro') {
+    const selectedResource = getSelectedMicroResource();
+    newAnno.duration = selectedResource && selectedResource.duration ? selectedResource.duration : '02:30';
+    newAnno.desc = microResourceDescription || (selectedResource && selectedResource.desc ? selectedResource.desc : '');
+  }
+  
+  annotations.unshift(newAnno);
+  renderTeacherAnnos();
+  closePushModal();
+  
+  showToast(`批注已成功推送给 ${scope}！`);
+}
+
+function showToast(message) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<div class="toast-icon">✓</div><span>${message}</span>`;
+  
+  container.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.classList.add('fade-out');
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.parentNode.removeChild(toast);
+      }
+    }, 300); // Wait for fade-out animation
+  }, 3000);
+}
+
+// Stats Modal
+let currentModalStats = { total: 0, read: 0 };
+function openStatsModal(filter, total, read) {
+  document.getElementById('statsModal').classList.add('active');
+  const tip = document.getElementById('statsTipPopover');
+  if (tip) tip.classList.remove('active');
+  currentModalStats = { total, read };
+  switchFilter(filter);
+}
+
+function closeStatsModal() {
+  document.getElementById('statsModal').classList.remove('active');
+  const tip = document.getElementById('statsTipPopover');
+  if (tip) tip.classList.remove('active');
+}
+
+function toggleStatsTip(event) {
+  event.stopPropagation();
+  const tip = document.getElementById('statsTipPopover');
+  if (!tip) return;
+  tip.classList.toggle('active');
+}
+
+function switchFilter(filter) {
+  if (filter !== 'read' && filter !== 'unread') filter = 'read';
+  currentFilter = filter;
+  const pills = document.querySelectorAll('.pill');
+  pills[0].classList.toggle('active', filter === 'read');
+  pills[1].classList.toggle('active', filter === 'unread');
+  
+  pills[0].innerText = `已读 (${currentModalStats.read})`;
+  pills[1].innerText = `未读 (${currentModalStats.total - currentModalStats.read})`;
+  
+  renderStudentList();
+}
+
+function renderStudentList() {
+  const list = document.getElementById('studentList');
+  list.innerHTML = '';
+  
+  let students = [];
+  for(let i=1; i<=currentModalStats.read; i++) students.push({ name: `学生A${i}`, read: true });
+  for(let i=1; i<=(currentModalStats.total - currentModalStats.read); i++) students.push({ name: `学生B${i}`, read: false });
+  
+  let filtered = students;
+  if(currentFilter === 'read') filtered = students.filter(s => s.read);
+  if(currentFilter === 'unread') filtered = students.filter(s => !s.read);
+  
+  if(filtered.length === 0) {
+    list.innerHTML = '<div style="grid-column: span 2; text-align: center; color: var(--text-sub); padding: 40px 0;">暂无数据</div>';
+    return;
+  }
+  
+  filtered.forEach(s => {
+    list.innerHTML += `
+      <div class="student-item">
+        <span style="font-weight: 500;">${s.name}</span>
+        <span class="s-tag ${s.read ? 'read' : 'unread'}">${s.read ? '已读' : '未读'}</span>
+      </div>
+    `;
+  });
+}
+
+renderTeacherAnnos();
+renderTeacherAnnoFab();
+renderTeacherAnnoTabVisibility();
+switchRightTab('analysis');
+renderQuestionContent();
+</script>
+</body>
+</html>
