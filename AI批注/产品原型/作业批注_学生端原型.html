@@ -292,6 +292,20 @@
   .voice-track { flex: 1; height: 6px; background: #d9e5de; border-radius: 999px; position: relative; overflow: hidden; }
   .voice-track::after { content: ''; position: absolute; left: 0; top: 0; width: 58%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #69d59f, #89dfb1); }
   .voice-date { font-size: 13px; color: #8b8b8b; }
+  
+  /* 已删除批注样式 */
+  .anno-item.deleted { opacity: 0.6; background: #f8f9fa; border: 1px dashed #e2e8f0; pointer-events: none; }
+  .anno-item.deleted .review-anno-meta { color: #a0aec0; text-decoration: line-through; }
+  .deleted-stamp { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #ef4444; color: #ef4444; font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 4px; transform: rotate(-10deg); margin-left: auto; }
+  .deleted-text-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: #cbd5e1; background: rgba(255, 255, 255, 0.7); z-index: 10; letter-spacing: 2px; }
+  .review-anno-content { position: relative; }
+
+  /* 老师批注Tooltip样式 */
+  .anno-info-icon:hover svg { color: #64748b !important; }
+  .anno-rule-tooltip { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 10px; width: 260px; padding: 12px 14px; background: #1e293b; color: #fff; font-size: 13px; line-height: 1.6; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); display: none; text-align: left; z-index: 100; cursor: default; }
+  .anno-rule-tooltip::before { content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border-width: 6px; border-style: solid; border-color: transparent transparent #1e293b transparent; }
+  .anno-rule-tooltip.show { display: block; }
+
   .student-ask-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.38); display: none; align-items: center; justify-content: center; z-index: 30; }
   .student-ask-modal.show { display: flex; }
   .student-ask-panel { width: 420px; border-radius: 18px; background: #fff; box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22); overflow: hidden; }
@@ -727,7 +741,20 @@
           <div class="panel panel-right review-right-panel">
             <div class="review-right-tabs">
               <div class="review-right-tab active" data-review-tab="analysis" onclick="switchReviewTab('analysis')">答案解析</div>
-              <div class="review-right-tab" data-review-tab="annotation" onclick="switchReviewTab('annotation')">老师批注</div>
+              <div class="review-right-tab" data-review-tab="annotation" onclick="switchReviewTab('annotation')" style="display: flex; align-items: center; position: relative;">
+                老师批注
+                <span class="anno-info-icon" onclick="toggleAnnoRuleTooltip(event)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px; color: #a0aec0; cursor: pointer; display: block;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <div class="anno-rule-tooltip" id="annoRuleTooltip">
+                    <div style="margin-bottom: 4px; font-weight: 500;">图文/语音批注：点开即已读</div>
+                    <div style="font-weight: 500;">微课批注：播放进度完成80%视为已读</div>
+                  </div>
+                </span>
+              </div>
               <button class="review-ask-btn" onclick="openStudentAskModal()">提问</button>
             </div>
             <div class="panel-body review-right-body">
@@ -846,7 +873,7 @@ let annotations = [
   { id: 5, type: 'text', time: '2026-03-25 09:30', text: '这道题大家错的比较多，主要是没有掌握一次函数的截距和斜率的几何意义。请大家仔细看我上传的解析过程：\n1. b=-1时，y=2x-1\n2. 令y=0求A点，令x=0求B点', images: uploadedStepImages },
   { id: 4, type: 'micro', time: '2026-03-24 10:30', title: '一次函数截距与斜率专题微课', duration: '02:30', desc: '结合图像理解A点、B点坐标求法，并演示线段AB长度计算。' },
   { id: 3, type: 'voice', time: '2026-03-23 15:20' },
-  { id: 2, type: 'voice', time: '2026-03-22 09:10' },
+  { id: 2, type: 'voice', time: '2026-03-22 09:10', deleted: true },
   { id: 1, type: 'micro', time: '2026-03-21 14:00', title: '基础复习微课', duration: '01:48', desc: '回顾一次函数表达式、图像和坐标轴交点的基础概念。' }
 ];
 
@@ -1088,14 +1115,18 @@ function renderStudentAnnos() {
 
     const typeLabel = a.type === 'voice' ? '语音批注' : (a.type === 'micro' ? '微课批注' : '图文批注');
     const tagClass = a.type === 'voice' ? 'tag-voice' : (a.type === 'micro' ? 'tag-micro' : 'tag-text');
+    const deletedClass = a.deleted ? 'deleted' : '';
+    const deletedOverlay = a.deleted ? '<div class="deleted-text-overlay">批注已删除</div>' : '';
+    const deletedStamp = a.deleted ? '<span class="deleted-stamp">已删除</span>' : '';
 
     return `
-      <div class="anno-item">
+      <div class="anno-item ${deletedClass}">
         <div class="anno-tags">
           <span class="tag ${tagClass}">${typeLabel}</span>
-          <span class="review-anno-meta">老师批注</span>
           <span class="review-anno-meta">发送于 ${a.time}</span>
+          ${deletedStamp}
         </div>
+        ${deletedOverlay}
         ${contentHtml}
       </div>
     `;
@@ -1368,6 +1399,22 @@ bindReportQuestionEvents();
 renderStudentReviewQuestion();
 switchReviewTab('analysis');
 updateStudentNotifications();
+
+// Tooltip logic
+function toggleAnnoRuleTooltip(event) {
+  event.stopPropagation();
+  const tooltip = document.getElementById('annoRuleTooltip');
+  if (tooltip) {
+    tooltip.classList.toggle('show');
+  }
+}
+
+document.addEventListener('click', function(event) {
+  const tooltip = document.getElementById('annoRuleTooltip');
+  if (tooltip && tooltip.classList.contains('show') && !event.target.closest('.anno-info-icon')) {
+    tooltip.classList.remove('show');
+  }
+});
 </script>
 </body>
 </html>
