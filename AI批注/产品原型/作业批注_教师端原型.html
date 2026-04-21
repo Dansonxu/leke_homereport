@@ -384,6 +384,47 @@
   .radio-label { display: flex; align-items: flex-start; gap: 16px; cursor: pointer; font-size: 16px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; transition: 0.2s; background: #fff; }
   .radio-label:hover { border-color: var(--primary); background: var(--highlight-bg); }
   .radio-label input { accent-color: var(--primary); width: 20px; height: 20px; cursor: pointer; margin-top: 2px; }
+  .push-student-brief { display: none; margin-top: 16px; padding: 14px 16px; border: 1px solid #dceee7; border-radius: 14px; background: linear-gradient(180deg, #f9fdfb 0%, #f5fbf8 100%); }
+  .push-student-brief.active { display: block; }
+  .push-student-brief-title { font-size: 14px; font-weight: 600; color: var(--text-main); }
+  .push-student-brief-sub { margin-top: 6px; font-size: 12px; color: var(--text-sub); line-height: 1.6; }
+  .push-student-class-filter { margin-bottom: 14px; }
+  .push-student-class-label { margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--text-main); }
+  .push-student-class-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .push-student-class-pill { border: 1px solid #dce7f2; background: #fff; color: var(--text-sub); border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer; transition: 0.2s; }
+  .push-student-class-pill:hover { border-color: #bfe8dc; color: var(--primary); background: #f7fcf9; }
+  .push-student-class-pill.active { border-color: var(--primary); background: #ebfaf2; color: var(--primary); font-weight: 600; }
+  .push-student-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .push-student-search { flex: 1; position: relative; }
+  .push-student-search input { width: 100%; height: 40px; padding: 0 40px 0 38px; border: 1px solid var(--border); border-radius: 20px; background: #fff; font-size: 14px; color: var(--text-main); outline: none; transition: 0.2s; }
+  .push-student-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(96,209,149,0.12); }
+  .push-student-search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-sub); font-size: 14px; }
+  .push-student-search-clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--text-sub); font-size: 16px; cursor: pointer; display: none; }
+  .push-student-search.has-value .push-student-search-clear { display: block; }
+  .push-student-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 13px; color: var(--text-sub); }
+  .push-student-selected { color: var(--text-main); font-weight: 500; }
+  .push-student-selected strong { color: var(--primary); }
+  .push-student-selected-names { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .push-student-chip { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #dceee7; color: #355247; font-size: 12px; }
+  .push-student-book { position: relative; border: 1px solid #e4edf6; border-radius: 14px; background: #fff; max-height: 340px; overflow: hidden; }
+  .push-student-list-wrap { max-height: 340px; overflow-y: auto; padding: 6px 36px 6px 0; }
+  .push-student-group-title { position: sticky; top: 0; z-index: 1; padding: 10px 18px 6px; background: linear-gradient(180deg, #ffffff 0%, #ffffff 75%, rgba(255,255,255,0) 100%); font-size: 12px; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
+  .push-student-item { display: flex; align-items: center; gap: 12px; margin: 0 10px 8px 14px; padding: 12px 14px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+  .push-student-item:hover { background: #f6fbf8; border-color: #dceee7; }
+  .push-student-item.active { background: #ebfaf2; border-color: #bfe8dc; }
+  .push-student-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ebfaf2 0%, #dff7eb 100%); color: var(--primary); font-size: 14px; font-weight: 700; }
+  .push-student-info { min-width: 0; flex: 1; }
+  .push-student-name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .push-student-name { font-size: 14px; font-weight: 600; color: var(--text-main); }
+  .push-student-initials { font-size: 11px; color: var(--primary); background: #eefaf4; border: 1px solid #d9efe4; border-radius: 999px; padding: 2px 6px; }
+  .push-student-meta { font-size: 12px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .push-student-check { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cfd9e6; display: flex; align-items: center; justify-content: center; color: transparent; font-size: 13px; background: #fff; flex-shrink: 0; }
+  .push-student-item.active .push-student-check { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .push-student-index { position: absolute; top: 10px; right: 6px; bottom: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 24px; }
+  .push-student-index span { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #7e8aa0; cursor: pointer; transition: 0.2s; }
+  .push-student-index span:hover { background: #eefaf4; color: var(--primary); }
+  .push-student-empty { margin: 16px 14px; padding: 28px 16px; border: 1px dashed #d6dee9; border-radius: 12px; text-align: center; font-size: 13px; color: var(--text-sub); background: #fbfcfe; }
+  .push-student-modal-tip { margin-bottom: 14px; font-size: 14px; color: var(--text-sub); }
 
   /* Recording Modal */
   .record-wave { display: flex; gap: 6px; align-items: center; justify-content: center; height: 60px; margin: 30px 0; }
@@ -413,7 +454,12 @@
     from { transform: translateY(0); opacity: 1; }
     to { transform: translateY(-10px); opacity: 0; }
   }
-</style>
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+  </style>
 </head>
 <body>
 
@@ -488,40 +534,24 @@
       </div>
       <div class="answer-analysis-panel active" id="answerAnalysisPanel">
         <div class="answer-analysis-body">
-          <div class="class-correct-card analysis-top-card" id="classCorrectCard">
-            <div class="class-correct-head">
-              <span class="class-correct-title">班级正确率</span>
-              <span class="class-correct-value" id="classCorrectValue">100%</span>
-            </div>
-            <div class="class-correct-meta" id="classCorrectMeta">本题共 22 人作答，22 人答对</div>
-            <div class="class-correct-bar">
-              <div class="class-correct-bar-fill" id="classCorrectBarFill" style="width: 100%;"></div>
-            </div>
-            <div class="class-correct-foot" id="classCorrectFoot">
-              <span id="classCorrectCount">正确人数 22 人</span>
-              <span id="classWrongCount">错误人数 0 人</span>
-            </div>
-            <button class="class-correct-toggle" id="classCorrectToggle" onclick="toggleClassCorrectDetails()">
-              <span>查看答题详情</span>
-              <span class="arrow">⌄</span>
-            </button>
-            <div class="ans-details">
-              <div class="ans-details-title" id="ansDetailsTitle">答题详情</div>
-              <div class="ans-details-layout">
-                <div class="ans-details-left">
-                  <div class="opt-list" id="optionList"></div>
-                </div>
-                <div class="ans-details-right">
-                  <div class="class-correct-student-panel" id="classCorrectStudentPanel">
-                    <div class="class-correct-student-head">
-                      <div class="class-correct-student-title" id="classCorrectStudentTitle">学生名单</div>
-                      <div class="class-correct-student-sub" id="classCorrectStudentSub">共0人</div>
-                    </div>
-                    <div class="option-student-list" id="classCorrectStudentList"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="class-correct-card analysis-top-card" id="classCorrectCard" style="padding: 16px;">
+  <div class="cc-new-head" style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 16px;">
+    <div style="font-size:14px; color:#999; display:flex; align-items:baseline;">
+       正确率 <span id="classCorrectValue" style="color:#42d385; font-size:20px; font-weight:bold; margin-left:8px; margin-right:16px;">55%</span>
+       <span style="color:#eee; margin-right:16px; font-size:16px;">|</span>
+       作答人数 <span id="classCorrectMeta" style="color:#333; font-size:16px; font-weight:bold; margin-left:8px;">40人</span>
+    </div>
+    <div class="class-correct-toggle" style="color:#42d385; cursor:pointer; font-size:14px; display:flex; align-items:center; gap:4px;" onclick="toggleClassCorrectDetails()">
+       <span id="ccToggleText">展开</span>
+       <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:0.3s; transform:rotate(0deg);"><path d="M18 15l-6-6-6 6"/></svg>
+    </div>
+  </div>
+  <div class="ans-details" id="ccNewBody" style="display:none; border-top:none; margin-top:0; padding-top:0;">
+    <div class="opt-list" id="optionList" style="display:flex; flex-direction:column; gap:12px; max-height:none; overflow:visible;">
+       <!-- rendered options -->
+    </div>
+  </div>
+</div>
           </div>
           <div class="answer-analysis-content">
             <div class="answer-analysis-block">
@@ -611,7 +641,7 @@
 
 <!-- Push Modal -->
 <div class="modal-overlay" id="pushModal">
-  <div class="modal" style="width: 520px;">
+  <div class="modal" style="width: 680px;">
     <div class="modal-header">
       <span>推送批注</span>
       <span class="modal-close" onclick="closePushModal()">×</span>
@@ -620,24 +650,69 @@
       <div style="font-size: 16px; font-weight: 500; color: var(--text-main);">请选择要推送的学生对象：</div>
       <div class="radio-group">
         <label class="radio-label">
-          <input type="radio" name="pushScope" value="答错学生" checked>
+          <input type="radio" name="pushScope" value="答错学生" checked onchange="handlePushScopeChange()">
           <div>
             <div style="font-weight:500;">答错学生 <span style="color: var(--danger);">(22人)</span> <span style="background: var(--highlight-bg); color: var(--primary); font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; font-weight:normal;">推荐</span></div>
             <div style="font-size: 14px; color: var(--text-sub); margin-top: 8px;">针对本题作答错误的同学进行精准推送</div>
           </div>
         </label>
         <label class="radio-label">
-          <input type="radio" name="pushScope" value="全部学生">
+          <input type="radio" name="pushScope" value="全部学生" onchange="handlePushScopeChange()">
           <div>
             <div style="font-weight:500;">全部学生 <span style="color: var(--text-sub);">(40人)</span></div>
             <div style="font-size: 14px; color: var(--text-sub); margin-top: 8px;">全班同学均可收到此批注</div>
+          </div>
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="pushScope" value="学生个人" onchange="handlePushScopeChange()">
+          <div>
+            <div style="font-weight:500;">推送给学生个人 <span style="color: var(--text-sub);">(按学生名单选择)</span></div>
+            <div style="font-size: 14px; color: var(--text-sub); margin-top: 8px;">支持按姓名或姓名首字母搜索，可像通讯录一样快速定位学生</div>
           </div>
         </label>
       </div>
     </div>
     <div class="modal-footer">
       <button class="btn" onclick="closePushModal()">取消</button>
-      <button class="btn btn-primary" onclick="confirmPush()">确定推送</button>
+      <button class="btn btn-primary" id="pushPrimaryBtn" onclick="confirmPush()">确定推送</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="pushStudentModal">
+  <div class="modal" style="width: 760px;">
+    <div class="modal-header">
+      <span>选择学生</span>
+      <span class="modal-close" onclick="closePushStudentModal()">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="push-student-modal-tip">支持按姓名和姓名首字母搜索；先按授课班级筛选，再勾选学生完成个人推送。</div>
+      <div class="push-student-class-filter">
+        <div class="push-student-class-label">授课班级</div>
+        <div class="push-student-class-pills" id="pushStudentClassFilters"></div>
+      </div>
+      <div class="push-student-toolbar">
+        <div class="push-student-search" id="pushStudentSearchWrap">
+          <span class="push-student-search-icon">⌕</span>
+          <input id="pushStudentSearch" type="text" placeholder="搜索姓名/首字母，如：王沐辰 / WMC" oninput="renderPushStudentList()">
+          <button class="push-student-search-clear" type="button" onclick="clearPushStudentSearch()">×</button>
+        </div>
+      </div>
+      <div class="push-student-summary">
+        <div class="push-student-selected" id="pushStudentSelectedText">已选择 <strong>0</strong> 位学生</div>
+        <div>可多选</div>
+      </div>
+      <div class="push-student-selected-names" id="pushStudentSelectedNames"></div>
+      <div class="push-student-book">
+        <div class="push-student-list-wrap" id="pushStudentListWrap">
+          <div id="pushStudentList"></div>
+        </div>
+        <div class="push-student-index" id="pushStudentIndex"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closePushStudentModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmPushStudentSelection()">确定推送</button>
     </div>
   </div>
 </div>
@@ -1034,6 +1109,52 @@ let pendingImages = [];
 let textAnnoImages = [];
 let classCorrectExpanded = false;
 let teacherAnnoFabExpanded = false;
+const classStudentContacts = [
+  { id: '20260211', name: '张子恒', initials: 'ZZH', number: '学号 20260211', className: '七年级（3）班' },
+  { id: '20260212', name: '刘昕悦', initials: 'LXY', number: '学号 20260212', className: '七年级（3）班' },
+  { id: '20260213', name: '曹嘉铭', initials: 'CJM', number: '学号 20260213', className: '七年级（3）班' },
+  { id: '20260214', name: '林可欣', initials: 'LKX', number: '学号 20260214', className: '七年级（3）班' },
+  { id: '20260215', name: '王沐辰', initials: 'WMC', number: '学号 20260215', className: '七年级（3）班' },
+  { id: '20260216', name: '赵宇航', initials: 'ZYH', number: '学号 20260216', className: '七年级（3）班' },
+  { id: '20260217', name: '许晴川', initials: 'XQC', number: '学号 20260217', className: '七年级（3）班' },
+  { id: '20260218', name: '唐若妍', initials: 'TRY', number: '学号 20260218', className: '七年级（3）班' },
+  { id: '20260219', name: '陈皓轩', initials: 'CHX', number: '学号 20260219', className: '七年级（3）班' },
+  { id: '20260220', name: '周乐然', initials: 'ZLR', number: '学号 20260220', className: '七年级（3）班' },
+  { id: '20260221', name: '邵雨桐', initials: 'SYT', number: '学号 20260221', className: '七年级（3）班' },
+  { id: '20260222', name: '高梓晨', initials: 'GZC', number: '学号 20260222', className: '七年级（3）班' },
+  { id: '20260223', name: '顾一诺', initials: 'GYN', number: '学号 20260223', className: '七年级（4）班' },
+  { id: '20260224', name: '郑嘉瑞', initials: 'ZJR', number: '学号 20260224', className: '七年级（4）班' },
+  { id: '20260225', name: '韩沐阳', initials: 'HMY', number: '学号 20260225', className: '七年级（4）班' },
+  { id: '20260226', name: '罗心妍', initials: 'LXY', number: '学号 20260226', className: '七年级（4）班' },
+  { id: '20260227', name: '杜景宸', initials: 'DJC', number: '学号 20260227', className: '七年级（4）班' },
+  { id: '20260228', name: '袁可歆', initials: 'YKX', number: '学号 20260228', className: '七年级（4）班' },
+  { id: '20260229', name: '冯奕晨', initials: 'FYC', number: '学号 20260229', className: '七年级（4）班' },
+  { id: '20260230', name: '蒋依依', initials: 'JYY', number: '学号 20260230', className: '七年级（4）班' },
+  { id: '20260231', name: '宋书涵', initials: 'SSH', number: '学号 20260231', className: '七年级（4）班' },
+  { id: '20260232', name: '何明轩', initials: 'HMX', number: '学号 20260232', className: '七年级（4）班' },
+  { id: '20260233', name: '白若溪', initials: 'BRX', number: '学号 20260233', className: '七年级（4）班' },
+  { id: '20260234', name: '毕承泽', initials: 'BCZ', number: '学号 20260234', className: '七年级（4）班' },
+  { id: '20260235', name: '程嘉禾', initials: 'CJH', number: '学号 20260235', className: '七年级（4）班' },
+  { id: '20260236', name: '戴可欣', initials: 'DKX', number: '学号 20260236', className: '七年级（5）班' },
+  { id: '20260237', name: '段子墨', initials: 'DZM', number: '学号 20260237', className: '七年级（5）班' },
+  { id: '20260238', name: '龚晨曦', initials: 'GCX', number: '学号 20260238', className: '七年级（5）班' },
+  { id: '20260239', name: '黄诗琪', initials: 'HSQ', number: '学号 20260239', className: '七年级（5）班' },
+  { id: '20260240', name: '金雨桐', initials: 'JYT', number: '学号 20260240', className: '七年级（5）班' },
+  { id: '20260241', name: '柯星辰', initials: 'KXC', number: '学号 20260241', className: '七年级（5）班' },
+  { id: '20260242', name: '李沐瑶', initials: 'LMY', number: '学号 20260242', className: '七年级（5）班' },
+  { id: '20260243', name: '马嘉佑', initials: 'MJY', number: '学号 20260243', className: '七年级（5）班' },
+  { id: '20260244', name: '彭思远', initials: 'PSY', number: '学号 20260244', className: '七年级（5）班' },
+  { id: '20260245', name: '乔以安', initials: 'QYA', number: '学号 20260245', className: '七年级（5）班' },
+  { id: '20260246', name: '任书妍', initials: 'RSY', number: '学号 20260246', className: '七年级（5）班' },
+  { id: '20260247', name: '孙浩然', initials: 'SHR', number: '学号 20260247', className: '七年级（5）班' },
+  { id: '20260248', name: '吴若彤', initials: 'WRT', number: '学号 20260248', className: '七年级（5）班' },
+  { id: '20260249', name: '谢知远', initials: 'XZY', number: '学号 20260249', className: '七年级（5）班' },
+  { id: '20260250', name: '易安宁', initials: 'YAN', number: '学号 20260250', className: '七年级（5）班' }
+];
+const pushStudentClasses = [...new Set(classStudentContacts.map(student => student.className))];
+let selectedPushStudentIds = [];
+let draftPushStudentIds = [];
+let selectedPushClass = pushStudentClasses[0] || '';
 const microResourceTabs = ['我的资源库', '我的收藏'];
 const microResourceOptions = [
   { id: 'res-1', source: '我的资源库', name: '一次函数截距与斜率专题微课', duration: '02:30', desc: '结合图像理解A点、B点坐标求法，并演示线段AB长度计算。' },
@@ -1179,53 +1300,118 @@ function renderQuestionTitle() {
   questionTitle.innerHTML = buildQuestionTitleHtml(getCurrentQuestionView());
 }
 
-function renderClassCorrectCard() {
-  const currentQuestion = getCurrentQuestionView();
-  const classCorrect = currentQuestion.classCorrect;
-  const card = document.getElementById('classCorrectCard');
-  const toggle = document.getElementById('classCorrectToggle');
-  const detailTitle = document.getElementById('ansDetailsTitle');
-  const availableOptions = classCorrect.options || [];
-  if (!availableOptions.some(option => option.key === currentSelectedClassCorrectOptionKey)) {
-    currentSelectedClassCorrectOptionKey = availableOptions.find(option => option.count > 0)?.key || availableOptions[0]?.key || null;
-  }
-  document.getElementById('classCorrectValue').innerText = `${classCorrect.rate}%`;
-  document.getElementById('classCorrectMeta').innerText = `本题共 ${classCorrect.answered} 人作答`;
-  document.getElementById('classCorrectBarFill').style.width = `${classCorrect.rate}%`;
-  document.getElementById('classCorrectCount').innerText = `正确人数 ${classCorrect.correct} 人`;
-  document.getElementById('classWrongCount').innerText = `错误人数 ${classCorrect.wrong} 人`;
-  if (detailTitle) detailTitle.innerText = classCorrect.detailTitle || '答题详情';
-  document.getElementById('optionList').className = classCorrect.detailMode === 'score-band' ? 'score-band-list' : 'opt-list';
-  document.getElementById('optionList').innerHTML = classCorrect.detailMode === 'score-band'
-    ? classCorrect.options.map(option => `
-      <div class="score-band-item ${option.count > 0 ? 'active' : ''} ${currentSelectedClassCorrectOptionKey === option.key ? 'selected' : ''}" onclick="openOptionStudentDrawer('${option.key}')">
-        <div class="score-band-label">${option.label}</div>
-        <div class="score-band-bar">
-          <div class="score-band-bar-fill" style="width: ${option.ratio}%;"></div>
+
+  function renderClassCorrectCard() {
+    const currentQuestion = getCurrentQuestionView();
+    const classCorrect = currentQuestion.classCorrect;
+    
+    document.getElementById('classCorrectValue').innerText = `${classCorrect.rate}%`;
+    document.getElementById('classCorrectMeta').innerText = `${classCorrect.answered}人`;
+    
+    document.getElementById('optionList').innerHTML = classCorrect.options.map(option => `
+      <div class="score-band-item" onclick="openDetailsModal()" style="display:grid; grid-template-columns: 80px minmax(0, 1fr) 100px; align-items:center; gap:12px; cursor:pointer; padding:8px 0;">
+        <div class="score-band-label" style="font-size:14px; color:#333;">${option.label}</div>
+        <div class="score-band-bar" style="height:14px; border-radius:7px; background:#f0f2f5; overflow:hidden;">
+          <div class="score-band-bar-fill" style="height:100%; background:#42d385; border-radius:7px; width:${option.ratio}%;"></div>
         </div>
-        <div class="score-band-meta">${option.count}人 占比${option.ratio}%</div>
-      </div>
-    `).join('')
-    : classCorrect.options.map(option => `
-      <div class="opt-item ${option.count > 0 ? 'active' : ''} ${currentSelectedClassCorrectOptionKey === option.key ? 'selected' : ''}" onclick="openOptionStudentDrawer('${option.key}')">
-        <div class="opt-letter">${option.key}</div>
-        <div class="opt-info">
-          <div class="opt-text">
-            <span class="opt-text-main">${option.label}</span>
-            <span class="opt-text-sub">${option.count}人 占比${option.ratio}%</span>
-          </div>
-          <div class="opt-bar-bg">
-            <div class="opt-bar-fill" style="width: ${option.ratio}%;"></div>
-          </div>
+        <div class="score-band-meta" style="display:flex; justify-content:space-between; font-size:13px; color:#666;">
+          <span>${option.count}人</span><span>占比${option.ratio}%</span>
         </div>
       </div>
     `).join('');
-  renderSelectedClassCorrectStudents();
-  if (card) card.classList.toggle('expanded', classCorrectExpanded);
-  if (toggle) toggle.querySelector('span').innerText = classCorrectExpanded ? '收起答题详情' : '查看答题详情';
-}
+  }
 
-function renderQuestionContent() {
+  function toggleClassCorrectDetails() {
+    classCorrectExpanded = !classCorrectExpanded;
+    const body = document.getElementById('ccNewBody');
+    const text = document.getElementById('ccToggleText');
+    const arrow = document.querySelector('.class-correct-toggle .arrow');
+    
+    if (classCorrectExpanded) {
+      body.style.display = 'block';
+      text.innerText = '收起';
+      arrow.style.transform = 'rotate(180deg)';
+    } else {
+      body.style.display = 'none';
+      text.innerText = '展开';
+      arrow.style.transform = 'rotate(0deg)';
+    }
+  }
+
+  function openDetailsModal() {
+    const currentQuestion = getCurrentQuestionView();
+    const options = currentQuestion.classCorrect.options;
+    
+    let html = '';
+    options.forEach(opt => {
+       if (opt.count === 0) {
+          html += `
+            <div style="margin-bottom:24px;">
+               <div style="font-size:15px; font-weight:bold; color:#333; margin-bottom:12px;">
+                 ${opt.label}学生 <span style="margin:0 8px;">${opt.count}人</span> <span style="font-weight:normal; color:#666;">${opt.ratio}%</span>
+               </div>
+            </div>
+          `;
+       } else {
+          let studentsHtml = opt.students.map(s => `
+            <div onclick="openStudentAnswerModal('${opt.label}', '${s.name}')" style="background:#eafff2; color:#2f6f59; padding:6px 16px; border-radius:4px; font-size:13px; cursor:pointer; text-align:center;">
+               ${s.name}
+            </div>
+          `).join('');
+          html += `
+            <div style="margin-bottom:24px;">
+               <div style="font-size:15px; font-weight:bold; color:#333; margin-bottom:12px;">
+                 ${opt.label}学生 <span style="margin:0 8px;">${opt.count}人</span> <span style="font-weight:normal; color:#666;">${opt.ratio}%</span>
+               </div>
+               <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(80px, 1fr)); gap:12px;">
+                 ${studentsHtml}
+               </div>
+            </div>
+          `;
+       }
+    });
+    document.getElementById('detailsModalBody').innerHTML = html;
+    document.getElementById('detailsModalOverlay').style.display = 'flex';
+  }
+
+  function closeDetailsModal() {
+    document.getElementById('detailsModalOverlay').style.display = 'none';
+  }
+
+  function openStudentAnswerModal(bandLabel, studentName) {
+    const currentQuestion = getCurrentQuestionView();
+    const options = currentQuestion.classCorrect.options;
+    const band = options.find(o => o.label === bandLabel);
+    
+    document.getElementById('saBandTitle').innerText = `${bandLabel}学生 ${band.count}人 ${band.ratio}%`;
+    
+    let navHtml = band.students.map(s => `
+      <div onclick="switchStudent('${bandLabel}', '${s.name}')" class="sa-stu-pill ${s.name === studentName ? 'active' : ''}" style="padding:6px 16px; border-radius:16px; font-size:14px; cursor:pointer; white-space:nowrap; ${s.name === studentName ? 'background:#42d385; color:#fff;' : 'background:#f0f2f5; color:#666;'}">
+         ${s.name}
+      </div>
+    `).join('');
+    document.getElementById('saStudentsNav').innerHTML = navHtml;
+    
+    document.getElementById('saAnsBody').innerHTML = `
+      <div style="display:flex; align-items:center; gap:12px;">
+         <div style="width:24px; height:24px; border-radius:50%; background:#42d385; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px;">1</div>
+         <div style="flex:1; border-bottom:1px solid #ccc; padding-bottom:4px; font-size:15px; color:#333;">注视 （${studentName}的作答）</div>
+         <div style="color:#e74c3c; font-size:20px; font-weight:bold;">&times;</div>
+      </div>
+    `;
+    
+    document.getElementById('studentAnswerModalOverlay').style.display = 'flex';
+  }
+
+  function switchStudent(bandLabel, studentName) {
+     openStudentAnswerModal(bandLabel, studentName);
+  }
+
+  function closeStudentAnswerModal() {
+    document.getElementById('studentAnswerModalOverlay').style.display = 'none';
+  }
+
+  function renderQuestionContent() {
   const currentQuestion = getCurrentQuestionView();
   const questionScrollArea = document.querySelector('.question-scroll-area');
   const questionCounter = document.getElementById('questionCounter');
@@ -1909,6 +2095,11 @@ function renderTeacherAnnos() {
           <span>已读：<span class="link" onclick="openStatsModal('read', ${a.total}, ${a.read})">${a.read}人</span></span>
           <span>未读：<span class="link" style="color:var(--danger)" onclick="openStatsModal('unread', ${a.total}, ${a.read})">${a.total - a.read}人</span></span>
         </div>
+        ${a.recipients && a.recipients.length ? `
+          <div style="margin-top:10px; font-size:13px; color:var(--text-sub); line-height:1.7;">
+            推送对象：${a.recipients.join('、')}
+          </div>
+        ` : ''}
       </div>
     `;
     list.innerHTML += html;
@@ -1946,18 +2137,198 @@ function closeImagePreview() {
 // Push Modal
 function openPushModal(type) {
   pendingAnnoType = type;
+  resetPushModalState();
   document.getElementById('pushModal').classList.add('active');
 }
 
 function closePushModal() {
   document.getElementById('pushModal').classList.remove('active');
+  closePushStudentModal(true);
   pendingAnnoType = '';
+  resetPushModalState();
 }
 
-function confirmPush() {
+function resetPushModalState() {
+  selectedPushStudentIds = [];
+  draftPushStudentIds = [];
+  selectedPushClass = pushStudentClasses[0] || '';
+  const defaultScope = document.querySelector('input[name="pushScope"][value="答错学生"]');
+  if (defaultScope) defaultScope.checked = true;
+  const searchInput = document.getElementById('pushStudentSearch');
+  if (searchInput) searchInput.value = '';
+  handlePushScopeChange();
+}
+
+function handlePushScopeChange() {
   const scopeInput = document.querySelector('input[name="pushScope"]:checked');
-  const scope = scopeInput ? scopeInput.value : '答错学生';
-  const total = scope === '答错学生' ? 22 : 40;
+  const isPersonal = scopeInput && scopeInput.value === '学生个人';
+  const brief = document.getElementById('pushStudentBrief');
+  if (brief) brief.classList.toggle('active', !!isPersonal);
+  syncPushPrimaryButton();
+  updatePushStudentSummary();
+}
+
+function getPushStudentKeyword() {
+  const input = document.getElementById('pushStudentSearch');
+  return input ? input.value.trim().toUpperCase() : '';
+}
+
+function getFilteredPushStudents() {
+  const keyword = getPushStudentKeyword();
+  const students = classStudentContacts.filter(student => !selectedPushClass || student.className === selectedPushClass);
+  if (!keyword) return students;
+  return students.filter(student => student.name.includes(keyword) || student.initials.includes(keyword));
+}
+
+function renderPushClassFilters() {
+  const container = document.getElementById('pushStudentClassFilters');
+  if (!container) return;
+  container.innerHTML = pushStudentClasses.map(className => {
+    const count = classStudentContacts.filter(student => student.className === className).length;
+    const activeClass = className === selectedPushClass ? 'active' : '';
+    return `<button type="button" class="push-student-class-pill ${activeClass}" onclick="selectPushStudentClass('${className}')">${className}（${count}人）</button>`;
+  }).join('');
+}
+
+function selectPushStudentClass(className) {
+  selectedPushClass = className;
+  renderPushClassFilters();
+  renderPushStudentList();
+}
+
+function getPushStudentGroups(students) {
+  return students.reduce((groups, student) => {
+    const letter = student.initials.charAt(0) || '#';
+    if (!groups[letter]) groups[letter] = [];
+    groups[letter].push(student);
+    return groups;
+  }, {});
+}
+
+function renderPushStudentList() {
+  const listEl = document.getElementById('pushStudentList');
+  const indexEl = document.getElementById('pushStudentIndex');
+  const searchWrap = document.getElementById('pushStudentSearchWrap');
+  if (!listEl || !indexEl) return;
+
+  const keyword = getPushStudentKeyword();
+  if (searchWrap) searchWrap.classList.toggle('has-value', !!keyword);
+
+  const students = getFilteredPushStudents();
+  if (students.length === 0) {
+    listEl.innerHTML = '<div class="push-student-empty">未找到匹配的学生，请尝试输入姓名或首字母</div>';
+    indexEl.innerHTML = '';
+    return;
+  }
+
+  const groups = getPushStudentGroups(students);
+  const letters = Object.keys(groups).sort();
+
+  listEl.innerHTML = letters.map(letter => `
+    <div class="push-student-group" id="push-student-group-${letter}">
+      <div class="push-student-group-title">${letter}</div>
+      ${groups[letter].map(student => `
+        <div class="push-student-item ${draftPushStudentIds.includes(student.id) ? 'active' : ''}" onclick="togglePushStudent('${student.id}')">
+          <div class="push-student-avatar">${student.name.slice(-2)}</div>
+          <div class="push-student-info">
+            <div class="push-student-name-row">
+              <span class="push-student-name">${student.name}</span>
+              <span class="push-student-initials">${student.initials}</span>
+            </div>
+            <div class="push-student-meta">${student.className} · ${student.number}</div>
+          </div>
+          <div class="push-student-check">✓</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  indexEl.innerHTML = letters.map(letter => `<span onclick="scrollPushStudentGroup('${letter}')">${letter}</span>`).join('');
+}
+
+function togglePushStudent(studentId) {
+  if (draftPushStudentIds.includes(studentId)) {
+    draftPushStudentIds = draftPushStudentIds.filter(id => id !== studentId);
+  } else {
+    draftPushStudentIds.push(studentId);
+  }
+  renderPushStudentList();
+  updatePushStudentSummary();
+}
+
+function updatePushStudentSummary() {
+  const selectedStudents = classStudentContacts.filter(student => selectedPushStudentIds.includes(student.id));
+  const draftStudents = classStudentContacts.filter(student => draftPushStudentIds.includes(student.id));
+
+  const briefTitle = document.getElementById('pushStudentBriefTitle');
+  const briefSub = document.getElementById('pushStudentBriefSub');
+  if (briefTitle && briefSub) {
+    briefTitle.innerHTML = selectedStudents.length
+      ? `已选 ${selectedStudents.length} 位学生`
+      : '暂未选择学生';
+    briefSub.innerHTML = selectedStudents.length
+      ? `当前已选择：${selectedStudents.map(student => student.name).join('、')}`
+      : '点击下方“选择学生”进入学生通讯录，支持按姓名和首字母搜索。';
+  }
+
+  const textEl = document.getElementById('pushStudentSelectedText');
+  const namesEl = document.getElementById('pushStudentSelectedNames');
+  if (textEl && namesEl) {
+    textEl.innerHTML = `已选择 <strong>${draftStudents.length}</strong> 位学生`;
+    namesEl.innerHTML = draftStudents.length
+      ? draftStudents.map(student => `<span class="push-student-chip">${student.name}</span>`).join('')
+      : '<span style="font-size:12px; color:var(--text-sub);">未选择学生时不可完成个人推送</span>';
+  }
+}
+
+function syncPushPrimaryButton() {
+  const button = document.getElementById('pushPrimaryBtn');
+  const scopeInput = document.querySelector('input[name="pushScope"]:checked');
+  if (!button || !scopeInput) return;
+  button.innerText = scopeInput.value === '学生个人' ? '选择学生' : '确定推送';
+}
+
+function clearPushStudentSearch() {
+  const input = document.getElementById('pushStudentSearch');
+  if (!input) return;
+  input.value = '';
+  renderPushStudentList();
+}
+
+function scrollPushStudentGroup(letter) {
+  const target = document.getElementById(`push-student-group-${letter}`);
+  const wrap = document.getElementById('pushStudentListWrap');
+  if (!target || !wrap) return;
+  wrap.scrollTo({
+    top: target.offsetTop - 6,
+    behavior: 'smooth'
+  });
+}
+
+function openPushStudentModal() {
+  draftPushStudentIds = [...selectedPushStudentIds];
+  if (!selectedPushClass) selectedPushClass = pushStudentClasses[0] || '';
+  const input = document.getElementById('pushStudentSearch');
+  if (input) input.value = '';
+  renderPushClassFilters();
+  renderPushStudentList();
+  updatePushStudentSummary();
+  document.getElementById('pushStudentModal').classList.add('active');
+}
+
+function closePushStudentModal(silent = false) {
+  const modal = document.getElementById('pushStudentModal');
+  if (modal) modal.classList.remove('active');
+  if (!silent) {
+    draftPushStudentIds = [...selectedPushStudentIds];
+    const input = document.getElementById('pushStudentSearch');
+    if (input) input.value = '';
+    updatePushStudentSummary();
+  }
+}
+
+function finalizePush(scope, selectedStudents) {
+  const total = scope === '答错学生' ? 22 : (scope === '全部学生' ? 40 : selectedStudents.length);
   
   annotations.forEach(a => a.isLatest = false);
   
@@ -1973,6 +2344,9 @@ function confirmPush() {
     read: 0,
     isLatest: true
   };
+  if (scope === '学生个人') {
+    newAnno.recipients = selectedStudents.map(student => student.name);
+  }
   
   if (pendingAnnoType === 'text') {
     newAnno.text = pendingTextContent;
@@ -1986,9 +2360,31 @@ function confirmPush() {
   
   annotations.unshift(newAnno);
   renderTeacherAnnos();
+  closePushStudentModal(true);
   closePushModal();
   
-  showToast(`批注已成功推送给 ${scope}！`);
+  showToast(scope === '学生个人' ? `批注已成功推送给 ${selectedStudents.length} 位学生！` : `批注已成功推送给 ${scope}！`);
+}
+
+function confirmPushStudentSelection() {
+  const selectedStudents = classStudentContacts.filter(student => draftPushStudentIds.includes(student.id));
+  if (selectedStudents.length === 0) {
+    showToast('请先选择要推送的学生');
+    return;
+  }
+  selectedPushStudentIds = [...draftPushStudentIds];
+  finalizePush('学生个人', selectedStudents);
+}
+
+function confirmPush() {
+  const scopeInput = document.querySelector('input[name="pushScope"]:checked');
+  const scope = scopeInput ? scopeInput.value : '答错学生';
+  const selectedStudents = classStudentContacts.filter(student => selectedPushStudentIds.includes(student.id));
+  if (scope === '学生个人') {
+    openPushStudentModal();
+    return;
+  }
+  finalizePush(scope, selectedStudents);
 }
 
 function showToast(message) {
@@ -2078,5 +2474,74 @@ renderTeacherAnnoTabVisibility();
 switchRightTab('analysis');
 renderQuestionContent();
 </script>
+
+<!-- 答题详情 弹窗 (图2) -->
+<div class="modal-overlay" id="detailsModalOverlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.4); z-index:2000; align-items:flex-end; justify-content:center;">
+  <div class="details-modal" style="background:#fff; width:100%; max-height:80vh; border-radius:16px 16px 0 0; display:flex; flex-direction:column; box-shadow:0 -4px 24px rgba(0,0,0,0.15); animation: slideUp 0.3s ease-out forwards;">
+    <div style="padding:16px 24px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:16px; font-weight:bold; color:#333;">答题详情</span>
+      <button onclick="closeDetailsModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#999;">&times;</button>
+    </div>
+    <div class="details-modal-body" id="detailsModalBody" style="padding:24px; overflow-y:auto; flex:1;">
+      <!-- Sections rendered by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- 学生作答详情 弹窗 (图3) -->
+<div class="modal-overlay" id="studentAnswerModalOverlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.4); z-index:3000; align-items:flex-end; justify-content:center;">
+  <div class="student-answer-modal" style="background:#fff; width:100%; height:90vh; border-radius:16px 16px 0 0; display:flex; flex-direction:column; box-shadow:0 -4px 24px rgba(0,0,0,0.15); animation: slideUp 0.3s ease-out forwards; overflow:hidden;">
+  <!-- Top bar same as main page -->
+  <div class="sys-topbar" style="border-bottom:1px solid #eee;">
+    <div class="sys-topbar-left">
+      <button class="topbar-btn" onclick="closeStudentAnswerModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M15 18l-6-6 6-6"/></svg>
+        返回
+      </button>
+      <button class="topbar-btn" onclick="closeStudentAnswerModal()">关闭</button>
+      <span class="divider">|</span>
+    </div>    
+    <span class="sys-title">七年级语文《西厢记》单元作业</span>
+    <div class="sys-topbar-right">
+      <label class="topbar-check-label">
+        <input type="checkbox">
+        <span>仅看标记</span>
+      </label>
+      <button class="topbar-icon-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"></rect><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="M8 16h5"></path></svg>
+      </button>
+    </div>
+  </div>
+  
+  <div style="flex:1; display:flex; flex-direction:column; background:#f5f7fa;">
+    <!-- Nav bar -->
+    <div style="background:#fff; padding:12px 24px; border-bottom:1px solid #eee; display:flex; align-items:center; gap:16px;">
+       <button onclick="closeStudentAnswerModal()" style="background:none; border:none; cursor:pointer; color:#666; font-size:16px; display:flex; align-items:center; gap:4px;">
+         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+         <span id="saBandTitle" style="font-weight:bold; color:#333;">半对学生 10人 20%</span>
+       </button>
+       <div id="saStudentsNav" style="display:flex; gap:8px; overflow-x:auto; padding:4px 0; flex:1;">
+         <!-- Student pills -->
+       </div>
+    </div>
+    <!-- Content area -->
+    <div style="flex:1; padding:24px; overflow-y:auto;">
+       <div style="background:#fff; border-radius:8px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.05); max-width:800px; margin:0 auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid #eee;">
+             <span style="font-size:16px; color:#333; font-weight:bold;">填空题</span>
+             <span style="font-size:14px; color:#666;"><strong style="font-size:18px; color:#333;">2</strong> / 5题</span>
+          </div>
+          <div style="margin-bottom:16px;">
+             <div style="border-left:4px solid #42d385; padding-left:8px; font-size:15px; font-weight:bold; color:#333; margin-bottom:16px;">作答内容</div>
+             <div id="saAnsBody" style="display:flex; flex-direction:column; gap:12px;">
+                <!-- mock answer -->
+             </div>
+          </div>
+       </div>
+    </div>
+  </div>
+  </div>
+</div>
 </body>
+
 </html>
